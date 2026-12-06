@@ -55,7 +55,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div class="wrap">
 <section class="left">
  <header class="top"><h1>끝까지 판다</h1><p>서울 한복판에서 지구 반대편까지! 혼자서도 천천히 파지만, 직접 누르면 왼쪽·오른쪽·아래로 훨씬 빨리 파요.</p></header>
- <div class="mhud px"><div class="mm"><b id="mMoney">0</b> 원</div><div class="md"><b id="mDepth">0m</b><small id="mLayer">서울의 흙</small></div><button id="mBoost" class="px">광고 2배</button></div>
+ <div class="mhud px"><div class="mm"><b id="mMoney">0</b> 원</div><div class="md"><b id="mDepth">0m</b><small id="mLayer">서울의 흙</small></div><button id="mBoost" class="px">부스트 2배</button></div>
  <div class="stage px" id="stage" role="button" aria-label="곡괭이질 하기">
   <canvas id="cv"></canvas><div id="ov"></div><div class="toast" id="toast"></div>
  </div>
@@ -125,8 +125,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <div class="money"><b id="money">0</b> 원</div>
   <div class="meta"><div>깊이<b id="depth">0m</b></div><div>지층<b id="layer">흙</b></div><div>혼자 파는 속도<b id="idle">0칸/초</b></div></div>
   <div class="next"><i id="nextBar"></i></div><div class="nextT" id="nextT"></div>
-  <div class="bar"><div class="hintk">화면에서 광부 왼쪽·오른쪽·아래를 눌러도 그쪽으로 파요. 키보드는 ← → ↓ 또는 스페이스바.</div><button id="boost" class="px">광고 보고<br>2배 · 30초</button></div>
-  <p class="note">광고 버튼은 아직 실제 광고가 연결되지 않은 자리 표시예요. 지금은 누르면 바로 적용돼요. </p>
+  <div class="bar"><div class="hintk">화면에서 광부 왼쪽·오른쪽·아래를 눌러도 그쪽으로 파요. 키보드는 ← → ↓ 또는 스페이스바.</div><button id="boost" class="px">부스트<br>2배 · 30초</button></div>
  </div>
  <div class="sec tp" data-tab="mis"><h2>오늘의 미션 <span id="misNote" style="font-size:13px;color:var(--gold)"></span></h2><div id="mis"></div></div>
  <div class="sec tp" data-tab="shop"><h2>곡괭이</h2><div id="tool"></div></div>
@@ -374,7 +373,7 @@ function ui(){
  const bt=$('#boost');
  if(n<S.boostEnd){bt.disabled=true;bt.innerHTML=`2배 진행 중<br>${Math.ceil((S.boostEnd-n)/1000)}초`}
  else if(n<S.boostCd){bt.disabled=true;bt.innerHTML=`다음 2배까지<br>${Math.ceil((S.boostCd-n)/1000)}초`}
- else{bt.disabled=false;bt.innerHTML='광고 보고<br>2배 · 30초'}
+ else{bt.disabled=false;bt.innerHTML='부스트<br>2배 · 30초'}
  $('#recs').textContent=S.recs;
  const p=pending();$('#presBtn').disabled=p<1;
  $('#pend').textContent=p<1?`3,000m까지 ${fm(Math.max(0,3000-d))} 남았어요`:`지금 개척하면 탐사 기록 ${p}권 · 속도 +${p*25}%`;
@@ -402,7 +401,7 @@ const leftEl=$('.left'),lro=new ResizeObserver(()=>document.documentElement.styl
 function mobileUi(fixSum){
  const d=depth(),n=Date.now(),z=zoneAt(d),mb=$('#mBoost');
  $('#mMoney').textContent=fmt(S.money);$('#mDepth').textContent=fm(Math.min(d,EARTH));$('#mLayer').textContent=z.n;
- if(n<S.boostEnd){mb.disabled=true;mb.textContent=`2배 ${Math.ceil((S.boostEnd-n)/1000)}초`}else if(n<S.boostCd){mb.disabled=true;mb.textContent=`대기 ${Math.ceil((S.boostCd-n)/1000)}초`}else{mb.disabled=false;mb.textContent='광고 2배'}
+ if(n<S.boostEnd){mb.disabled=true;mb.textContent=`2배 ${Math.ceil((S.boostEnd-n)/1000)}초`}else if(n<S.boostCd){mb.disabled=true;mb.textContent=`대기 ${Math.ceil((S.boostCd-n)/1000)}초`}else{mb.disabled=false;mb.textContent='부스트 2배'}
  const dot=(t,on)=>{const i=document.querySelector(`#mtabs [data-t="${t}"] i`);if(i)i.classList.toggle('on',!!on&&document.body.dataset.tab!==t)};
  const afford=(S.tool+1<TOOLS.length&&S.money>=toolCost())||visible().some(h=>S.money>=cost(h))||HELPS.some(h=>own(h.id)&&dura(h.id)<=20);
  dot('shop',afford);dot('mis',S.mis&&S.mis.list.some(m=>m.p>=m.n&&!m.c));dot('mine',pending()>=1);
