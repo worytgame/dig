@@ -89,7 +89,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .board{margin:10px 0 0;padding:0;list-style:none;counter-reset:r}.board li{counter-increment:r;display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;padding:8px 0;border-bottom:2px solid var(--bg)}.board li::before{content:counter(r);color:var(--gold)}.board li.me{color:var(--gem)}.board span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board b{color:var(--gold);white-space:nowrap}
 .share{white-space:pre-wrap;background:#0d0912;padding:10px;font-size:13px;text-align:left;margin:10px 0;user-select:all}
-.colrow{background:var(--panel);padding:8px 10px;margin-bottom:6px}.colrow>b{font-size:13px;color:var(--soft)}.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chips span{padding:2px 6px;font-size:12px;background:var(--bg);color:#7d7090}.chips span.on{color:var(--gold);background:#3a2d4a}
+.colrow{background:var(--panel);padding:8px 10px;margin-bottom:6px}.colrow .row b{font-size:15px;color:var(--gold)}.colrow .row span{font-size:12px;color:var(--soft)}.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chips span{padding:2px 6px;font-size:12px;background:var(--bg);color:#7d7090}.chips span.on{color:var(--gold);background:#3a2d4a}
 .mile{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);padding:8px 10px;margin-bottom:6px;font-size:14px}.mile button{min-height:40px;padding:4px 12px;background:var(--gem);color:#06231f;font-size:13px;flex:none}
 .snd{min-height:36px;padding:4px 10px;background:var(--panel);color:var(--soft);font-size:12px}
 .bossbar{position:absolute;left:8px;right:8px;bottom:8px;background:#000;border:3px solid #ff4a3a;padding:4px 8px;font-size:14px;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}.bossbar span{color:#ff9a3d}.bossbar i{grid-column:1/-1;height:10px;background:#ff4a3a;display:block;transition:width .1s}
@@ -146,7 +146,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
  <div class="sec tp" data-tab="mis"><h2>오늘의 미션 <span id="misNote" style="font-size:13px;color:var(--gold)"></span></h2><div id="mis"></div></div>
  <div class="sec tp" data-tab="shop"><h2>곡괭이</h2><div id="tool"></div></div>
  <div class="sec tp" data-tab="shop"><div class="row"><h2>광부 지원</h2><span class="fixbtns"><button class="px fixfree" id="fixFree" hidden>무료 수리</button><button class="px fixall" id="fixAll" hidden></button></span></div><p class="note" style="margin:-4px 0 8px">혼자 파는 속도와 한 번 누를 때 파는 힘이 함께 올라요. 장비는 화면을 켜 두고 파는 동안 닳아요(약 30분). 고장 나면 성능이 절반으로 떨어지니 수리해 주세요. 꺼 둔 동안은 닳지 않아요.</p><div id="helps"></div></div>
- <div class="sec tp" data-tab="col"><h2>보물 도감 <span id="colCnt" style="font-size:14px;color:var(--gold)"></span></h2><p class="note" style="margin:-4px 0 8px">처음 찾은 보물 하나마다 모든 수입 +3%. 비밀의 방 보물도 여기에 모여요.</p><div id="col"></div></div>
+ <div class="sec tp" data-tab="col"><h2>보물 도감 <span id="colCnt" style="font-size:14px;color:var(--gold)"></span></h2><p class="note" style="margin:-4px 0 8px">동네마다 보물 8개. 처음 찾을 때마다 모든 수입 +3%. 절반은 비밀의 방에 숨어 있어요.</p><div id="col"></div></div>
  <div class="sec tp" data-tab="brag"><h2>자랑하기</h2><p class="note" style="margin:-4px 0 8px">유명한 높이와 깊이를 넘을 때마다 자랑 문구가 생겨요.</p><div id="miles"></div></div>
  <div class="sec tp" data-tab="mine"><h2>서울 지도</h2><p class="note" style="margin:-4px 0 8px">새 광산을 개척할 때 다음에 팔 동네를 고를 수 있어요. 동네마다 땅속 풍경, 보물, 비밀의 방이 달라요.</p><div id="hoods" class="hoods"></div></div>
  <div class="pres px tp" data-tab="mine">
@@ -166,14 +166,14 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 const $=s=>document.querySelector(s);
 const EARTH=12742000,CENTER=6371000,WW=31,MID=15,TS=16,CW=128,ORE_MUL=8,CHEST_MUL=30,GROW=1.15,KEY='dig-v4',BASE_IDLE=.1,CHAL_SEC=60,CHAL_DMG=3;
 const LAYERS=[
- {n:'서울의 흙',at:0,v:1,h:1,p:['#7a5134','#5e3d26','#94653f','#d9b48a'],ore:'조약돌',f:['옛날 동전','잃어버린 반지','타임캡슐']},
- {n:'지하철 구간',at:15,v:2,h:1.2,p:['#6a6660','#524f4a','#7f7a73','#cfd3d8'],ore:'철근 조각',f:['옛날 승차권','공사 헬멧','분실물 지갑']},
- {n:'조선 유물층',at:40,v:4,h:1.3,p:['#8a6248','#6d4c37','#a2775a','#eef4f2'],ore:'엽전',f:['조선 백자','엽전 항아리','옛 기와']},
- {n:'삼국시대 지층',at:120,v:10,h:1.5,p:['#6b5a44','#524433','#806c52','#e0b45a'],ore:'토기 조각',f:['금관 조각','청동 거울','토기 항아리']},
- {n:'공룡 화석층',at:300,v:30,h:2,p:['#a08a62','#84704c','#b8a074','#fbf3e0'],ore:'공룡 뼈',f:['공룡 알','공룡 두개골','암모나이트']},
- {n:'화강암 암반',at:1000,v:100,h:2.5,p:['#8a8580','#6e6a66','#a39d97','#f7c6d0'],ore:'석영',f:['자수정 덩어리','수정 동굴 조각']},
- {n:'금맥',at:4000,v:400,h:3,p:['#5a4519','#433311','#6f5722','#ffd54a'],ore:'금덩이',f:['거대 금덩이','황금 광맥']},
- {n:'보석 광맥',at:12000,v:1500,h:3.5,p:['#33244f','#24193a','#433064','#7df3e1'],ore:'에메랄드',f:['다이아몬드','루비 원석']},
+ {n:'서울의 흙',at:0,v:1,h:1,p:['#7a5134','#5e3d26','#94653f','#d9b48a'],ore:'조약돌',f:['타임캡슐']},
+ {n:'지하철 구간',at:15,v:2,h:1.2,p:['#6a6660','#524f4a','#7f7a73','#cfd3d8'],ore:'철근 조각',f:['옛날 승차권']},
+ {n:'조선 유물층',at:40,v:4,h:1.3,p:['#8a6248','#6d4c37','#a2775a','#eef4f2'],ore:'엽전',f:['조선 백자']},
+ {n:'삼국시대 지층',at:120,v:10,h:1.5,p:['#6b5a44','#524433','#806c52','#e0b45a'],ore:'토기 조각',f:['금관 조각']},
+ {n:'공룡 화석층',at:300,v:30,h:2,p:['#a08a62','#84704c','#b8a074','#fbf3e0'],ore:'공룡 뼈',f:['공룡 알']},
+ {n:'화강암 암반',at:1000,v:100,h:2.5,p:['#8a8580','#6e6a66','#a39d97','#f7c6d0'],ore:'석영',f:['자수정 덩어리']},
+ {n:'금맥',at:4000,v:400,h:3,p:['#5a4519','#433311','#6f5722','#ffd54a'],ore:'금덩이',f:['거대 금덩이']},
+ {n:'보석 광맥',at:12000,v:1500,h:3.5,p:['#33244f','#24193a','#433064','#7df3e1'],ore:'에메랄드',f:['다이아몬드']},
  {n:'상부 맨틀',at:35000,v:6000,h:4,p:['#5e3a1e','#472b15','#744a27','#9be36a'],ore:'감람석',f:['맨틀 다이아몬드']},
  {n:'전이대',at:410000,v:25000,h:4.5,p:['#6a2a1a','#501f12','#823524','#6fe0ff'],ore:'링우드석',f:['고압 결정']},
  {n:'하부 맨틀',at:660000,v:1e5,h:5,p:['#5a1a10','#43120a','#702316','#ffb070'],ore:'브리지머나이트',f:['초고압 보석']},
@@ -184,16 +184,16 @@ const HOODS=[
  {id:'jongno',n:'종로',d:'조선 유물이 가득한 서울의 옛 중심',perk:'조선·삼국 유물층에서 보물 상자가 2배 자주 나와요',unlock:0,
   L:{0:{n:'종로의 흙'},1:{n:'지하철 1호선 구간'}},R:{2:['궁궐 지하 창고','임금님의 옥새']}},
  {id:'yeouido',n:'여의도',d:'빌딩 숲 아래 잊힌 벙커와 옛 비행장',perk:'돈이 몰린 동네라 모든 블록 가격이 15% 비싸요',unlock:500,
-  L:{0:{n:'여의도 매립토',p:['#8a7a66','#6e6152','#a08f78','#e0d0b0'],ore:'녹슨 철근',f:['옛날 지폐','증권 서류 뭉치','금고 열쇠']},
-     1:{n:'지하철 9호선 구간',f:['급행열차 승차권','환승 안내판','분실된 사원증']},
-     2:{n:'옛 비행장 지층',p:['#55555c','#424248','#68686f','#ffd54a'],ore:'활주로 조각',f:['녹슨 프로펠러','조종사 배지','옛 활주로 표지']},
-     3:{n:'한강 퇴적층',p:['#6b6450','#544e3e','#807860','#e8e0c0'],ore:'조개 화석',f:['나루터 엽전','옛 나룻배 조각','조개 화석 덩어리']}},
+  L:{0:{n:'여의도 매립토',p:['#8a7a66','#6e6152','#a08f78','#e0d0b0'],ore:'녹슨 철근',f:['금고 열쇠']},
+     1:{n:'지하철 9호선 구간',f:['급행열차 승차권']},
+     2:{n:'옛 비행장 지층',p:['#55555c','#424248','#68686f','#ffd54a'],ore:'활주로 조각',f:['녹슨 프로펠러']},
+     3:{n:'한강 퇴적층',p:['#6b6450','#544e3e','#807860','#e8e0c0'],ore:'조개 화석',f:['나루터 엽전']}},
   R:{0:['잊힌 지하 벙커','비밀 작전 지도'],1:['환승 통로 비밀 창고','첫 지하철 노선도'],2:['옛 비행장 격납고','은빛 비행기 모형'],3:['여의나루 창고','나룻배 장부']}},
  {id:'hangang',n:'한강변',d:'강바닥에서 사람들이 잃어버린 물건이 쏟아져요',perk:'모래와 진흙이라 얕은 층이 무르고, 광석이 1.5배 자주 나와요',unlock:1500,
-  L:{0:{n:'한강 모래',p:['#c9b27a','#a8925e','#dcc894','#fff4d0'],ore:'반짝 조약돌',f:['잃어버린 휴대폰','자전거 열쇠','오리배 표지판'],hm:.7},
-     1:{n:'강바닥 진흙',p:['#5a6670','#46515a','#6c7984','#cfe0ea'],ore:'강돌',f:['커플링','유람선 구명튜브','옛 낚싯대'],hm:.8},
-     2:{n:'나루터 지층',p:['#7a6a52','#5f5240','#8f7d62','#d8e8f0'],ore:'나루터 엽전',f:['나룻배 노','조선 어부의 그물','뱃사공의 갓']},
-     3:{n:'강돌 퇴적층',p:['#6a6a62','#52524b','#7f7f76','#e0b45a'],ore:'매끈한 강돌',f:['고대 토기 그릇','청동 낚싯바늘','강가 움집 기둥']}},
+  L:{0:{n:'한강 모래',p:['#c9b27a','#a8925e','#dcc894','#fff4d0'],ore:'반짝 조약돌',f:['잃어버린 휴대폰'],hm:.7},
+     1:{n:'강바닥 진흙',p:['#5a6670','#46515a','#6c7984','#cfe0ea'],ore:'강돌',f:['커플링'],hm:.8},
+     2:{n:'나루터 지층',p:['#7a6a52','#5f5240','#8f7d62','#d8e8f0'],ore:'나루터 엽전',f:['나룻배 노']},
+     3:{n:'강돌 퇴적층',p:['#6a6a62','#52524b','#7f7f76','#e0b45a'],ore:'매끈한 강돌',f:['청동 낚싯바늘']}},
   R:{0:['잃어버린 물건 보관소','황금 오리배 열쇠'],1:['강바닥 침몰선','선장의 나침반'],2:['조선 나루터 창고','임금님 배 깃발'],3:['강가 움집 마을','빗살무늬 토기']}}];
 let HOOD=HOODS[0];
 const hoodIdx=()=>HOODS.indexOf(HOOD);
@@ -298,11 +298,13 @@ function kind(x,y){if(y<1||isTunnel(y))return 0;if(bossRow(y)>=0)return 5;if(isW
 const solid=(x,y)=>y>=0&&y<EARTH&&x>=0&&x<WW&&(bossRow(y)>=0||(!isTunnel(y)&&!G.dug.has(key(x,y))&&!caveAt(x,y)&&!inRoom(x,y)));
 const hoodBestOf=id=>S.hoodBest[id]||(id==='jongno'&&S.hoodBest.jongno===undefined?S.best:0);
 const hoodOpen=id=>S.best>=(HOODS.find(h=>h.id===id)||{unlock:0}).unlock;
-const colMul=()=>1+.03*Object.keys(S.col).length;
-const COL=[...HOODS.flatMap(hd=>[0,1,2,3].map(i=>{const o=hd.L[i]||{};return{hood:hd.id,n:`${hd.n} · ${o.n||BASE[i].n}`,at:BASE[i].at,items:[...(o.f||BASE[i].f),(hd.R[i]||ROOM_DEF[i])[1]]}})),
- ...BASE.slice(4).map((l,k)=>({hood:null,n:l.n,at:l.at,items:[...l.f,...(ROOM_DEF[k+4]?[ROOM_DEF[k+4][1]]:[])]}))];
+const colMul=()=>1+.03*colGot();
+const COL=[...HOODS.map(hd=>({hood:hd.id,n:hd.n,items:[...[0,1,2,3].map(i=>((hd.L[i]||{}).f||BASE[i].f)[0]),...[0,1,2,3].map(i=>(hd.R[i]||ROOM_DEF[i])[1])]})),
+ {hood:null,n:'깊은 땅속',items:['공룡 알',ROOM_DEF[4][1],ROOM_DEF[5][1],ROOM_DEF[6][1],'다이아몬드',ROOM_DEF[7][1],ROOM_DEF[8][1],'지구의 심장']}];
+const COLSET=new Set(COL.flatMap(c=>c.items));
+const colGot=()=>COL.reduce((a,c)=>a+c.items.filter(n=>S.col[n]).length,0);
 const COL_TOTAL=COL.reduce((a,c)=>a+c.items.length,0);
-function addCol(n){uiDirty=true;if(!S.col[n]){S.col[n]=1;return true}S.col[n]++;return false}
+function addCol(n){if(!COLSET.has(n))return false;uiDirty=true;if(!S.col[n]){S.col[n]=1;return true}S.col[n]++;return false}
 const MILES=[[10,'아파트 3층 높이','약 10m'],[555,'롯데월드타워 높이','555m'],[1947,'한라산 높이','1,947m'],[3776,'후지산 높이','3,776m'],[8849,'에베레스트 높이','8,849m'],[11000,'마리아나 해구 깊이','약 11km'],[12262,'인류가 판 가장 깊은 구멍인 콜라 시추공 깊이','12,262m'],[35000,'지각 두께','약 35km'],[325000,'서울에서 부산까지 거리','약 325km']];
 const depth=()=>Math.max(0,G.my+1);
 
@@ -367,7 +369,7 @@ function act(dx,dy,dmg,manual){
 }
 function bossHp(i){return Math.max([0,40,150,600,3000,30000,4e5,2.5e6,2e7][i],(BAL.toolMul**S.tool+raw()*BAL.clickRaw)*recMul()*boostMul()*22)}
 function startBoss(i){if(B)return;if(Date.now()<bossCd){toast('수호자가 숨을 고르는 중… 잠시 후 다시!');return}const hp=bossHp(i);B={i,hp,max:hp,end:Date.now()+15000};SFX.boss();shakeT=.3;toast(`지층 수호자 <b>${BOSS_DEF[i]}</b> 등장!<br>15초 안에 연타로 물리치세요`)}
-const bossText=i=>`끝까지 판다\n서울 땅속 ${fm(LAYERS[i].at)}에서 지층 수호자 「${BOSS_DEF[i]}」${jo(BOSS_DEF[i],'을','를').slice(-1)} 물리쳤어요! ⚔️\n곡괭이질 ${S.swings.toLocaleString('ko-KR')}번 · 보물 도감 ${Object.keys(S.col).length}/${COL_TOTAL}`;
+const bossText=i=>`끝까지 판다\n서울 땅속 ${fm(LAYERS[i].at)}에서 지층 수호자 「${BOSS_DEF[i]}」${jo(BOSS_DEF[i],'을','를').slice(-1)} 물리쳤어요! ⚔️\n곡괭이질 ${S.swings.toLocaleString('ko-KR')}번 · 보물 도감 ${colGot()}/${COL_TOTAL}`;
 function winBoss(){const i=B.i;B=null;S.bosses.push(i);const y=LAYERS[i].at-1;for(let x=0;x<WW;x++)G.dug.add(key(x,y));const v=credit(Math.max(valueAt(LAYERS[i].at)*BAL.boss,estIncome()*BAL.bossInc));prog('boss');SFX.win();shakeT=.5;
  for(let j=0;j<30;j++)parts.push({x:15*TS+8,y:y*TS+8,vx:(Math.random()-.5)*5,vy:-2-Math.random()*2,c:['#ff4a3a','#ffd54a','#fff','#8a8590'][j%4],s:2,life:1});
  fall();checkZone();save();uiDirty=true;
@@ -397,8 +399,8 @@ function checkSpots(){
  if(r&&!S.rooms.includes(r.i)){S.rooms.push(r.i);const v=credit(Math.max(LAYERS[r.i].v*BAL.room,estIncome()*BAL.roomInc)),nw=addCol(r.item);shakeT=.2;SFX.win();save();
   setTimeout(()=>show(`<h2>비밀의 방 발견!</h2><p>${esc(r.n)}에서 <b>${esc(r.item)}</b>을(를) 찾았어요.${nw?' 보물 도감에 등록됐어요.':''}</p><div class="d">+${fmt(v)}원</div><div class="share">${esc(roomText(r))}</div><button class="btn px" data-copytext="${encodeURIComponent(roomText(r))}">자랑 문구 복사</button> <button class="btn ghost px" data-close>계속 파기</button>`),300)}
 }
-const roomText=r=>`끝까지 판다\n서울 땅속 ${fm(depth())} 아래에서 비밀의 방 「${r.n}」 발견!\n${r.item} 획득 ✨ · 보물 도감 ${Object.keys(S.col).length}/${COL_TOTAL}`;
-const mileText=m=>`끝까지 판다\n서울 땅을 ${m[1]}(${m[2]})만큼 팠어요! ⛏\n최고 깊이 ${fm(Math.max(S.best,depth()))} · 보물 도감 ${Object.keys(S.col).length}/${COL_TOTAL}`;
+const roomText=r=>`끝까지 판다\n서울 땅속 ${fm(depth())} 아래에서 비밀의 방 「${r.n}」 발견!\n${r.item} 획득 ✨ · 보물 도감 ${colGot()}/${COL_TOTAL}`;
+const mileText=m=>`끝까지 판다\n서울 땅을 ${m[1]}(${m[2]})만큼 팠어요! ⛏\n최고 깊이 ${fm(Math.max(S.best,depth()))} · 보물 도감 ${colGot()}/${COL_TOTAL}`;
 function swing(dx,dy){
  ac();if(dx)G.face=dx;
  strikeT=.12;if(mode==='main')S.swings++;prog('swing');wear(.03);
@@ -460,8 +462,9 @@ function renderExtras(){
  $('#hoods').innerHTML=HOODS.map(h=>{const open=hoodOpen(h.id),cur=h.id===HOOD.id,hb=cur?Math.max(hoodBestOf(h.id),MW.my+1):hoodBestOf(h.id);return`<div class="hood px${cur?' on':''}${open?'':' lock'}"><div class="row"><b>${h.n}</b><span>${cur?'지금 파는 중':open?(hb?`최고 ${fm(hb)}`:'아직 안 파 봤어요'):`최고 ${fm(h.unlock)} 달성 시 열려요`}</span></div><small>${h.d}</small><small class="perk">${h.perk}</small></div>`}).join('');
  if(S.mis){const rw=fmt(misReward());$('#misNote').textContent=S.mis.all?'오늘 미션 올클리어!':'3개 모두 완료하면 탐사 기록 +1권';
   $('#mis').innerHTML=S.mis.list.map((m,i)=>`<div class="mis${m.c?' done':''}"><div><b>${misTitle(m)}</b><div class="mbar"><i style="width:${m.p/m.n*100}%"></i></div><small>${m.p.toLocaleString('ko-KR')} / ${m.n.toLocaleString('ko-KR')}</small></div>${m.c?'<span class="rw">완료</span>':m.p>=m.n?`<button class="px" data-claim="${i}">보상 받기<br>${rw}원</button>`:`<span class="rw">보상 ${rw}원${(S.mis.rr||0)<3?`<br><button class="px reroll" data-rr="${i}">${AD.label('바꾸기')}</button>`:''}</span>`}</div>`).join('')}
- const got=Object.keys(S.col).length;$('#colCnt').textContent=`${got}/${COL_TOTAL} · 수입 +${got*3}%`;
- $('#col').innerHTML=COL.map(c=>{const hb=c.hood?(c.hood===HOOD.id?Math.max(hoodBestOf(c.hood),MW.my+1):hoodBestOf(c.hood)):Math.max(S.best,MW.my+1),seen=hb>=c.at&&(!c.hood||hoodOpen(c.hood)||c.hood===HOOD.id);return`<div class="colrow"><b>${seen?c.n:(c.hood&&!hoodOpen(c.hood)?HOODS.find(h=>h.id===c.hood).n+' · 지도에서 열려요':'??? 지층')}</b><div class="chips">${c.items.map(n=>`<span class="${S.col[n]?'on':''}">${S.col[n]?n:'???'}</span>`).join('')}</div></div>`}).join('');
+ const got=colGot();$('#colCnt').textContent=`${got}/${COL_TOTAL} · 수입 +${got*3}%`;
+ $('#col').innerHTML=COL.map(c=>{const n=c.items.filter(x=>S.col[x]).length,lock=c.hood&&!hoodOpen(c.hood)&&c.hood!==HOOD.id;
+  return`<div class="colrow"><div class="row"><b>${c.n}</b><span>${lock?`최고 ${fm(HOODS.find(h=>h.id===c.hood).unlock)}에서 열려요`:`${n}/${c.items.length}`}</span></div>${lock?'':`<div class="chips">${c.items.map(x=>`<span class="${S.col[x]?'on':''}">${S.col[x]?x:'???'}</span>`).join('')}</div>`}</div>`}).join('');
  const done=MILES.map((m,i)=>[m,i]).filter(([m])=>S.miles.includes(m[0])).reverse(),nx=MILES.find(m=>!S.miles.includes(m[0]));
  $('#miles').innerHTML=(nx?`<div class="mile" style="opacity:.55"><span>다음 목표: ${nx[1]} (${nx[2]})</span></div>`:'')+done.map(([m,i])=>`<div class="mile"><span>${m[1]}만큼 팠다! (${m[2]})</span><button class="px" data-mile="${i}">자랑하기</button></div>`).join('');
 }
@@ -493,7 +496,7 @@ $('#coachSkip').addEventListener('click',()=>{S.tut=99;save();tutTick()});
 /* ---------- 휴대폰 화면 ---------- */
 let seenColN=+(store.get('dig-colseen')||0),seenMileN=+(store.get('dig-mileseen')||0);
 function setTab(t){document.body.dataset.tab=t;store.set('dig-tab',t);document.querySelectorAll('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- if(t==='col'){seenColN=Object.keys(S.col).length;store.set('dig-colseen',seenColN)}if(t==='brag'){seenMileN=S.miles.length;store.set('dig-mileseen',seenMileN)}
+ if(t==='col'){seenColN=colGot();store.set('dig-colseen',seenColN)}if(t==='brag'){seenMileN=S.miles.length;store.set('dig-mileseen',seenMileN)}
  const pn=$('#panel');if(getComputedStyle(pn).overflowY==='auto'){pn.scrollTop=0}else{const target=scrollY+pn.getBoundingClientRect().top-$('.left').offsetHeight;if(scrollY>target)scrollTo({top:Math.max(0,target),behavior:'auto'})}ui()}
 $('#mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)});
 $('#mBoost').addEventListener('click',()=>$('#boost').click());
@@ -505,7 +508,7 @@ function mobileUi(fixSum){
  const dot=(t,on)=>{const i=document.querySelector(`#mtabs [data-t="${t}"] i`);if(i)i.classList.toggle('on',!!on&&document.body.dataset.tab!==t)};
  const afford=(S.tool+1<TOOLS.length&&S.money>=toolCost())||visible().some(h=>S.money>=cost(h))||HELPS.some(h=>own(h.id)&&dura(h.id)<=20);
  dot('shop',afford);dot('mis',S.mis&&S.mis.list.some(m=>m.p>=m.n&&!m.c));dot('mine',pending()>=1);
- dot('col',Object.keys(S.col).length>seenColN);dot('brag',S.miles.length>seenMileN);
+ dot('col',colGot()>seenColN);dot('brag',S.miles.length>seenMileN);
 }
 setTab(['shop','mis','mine','col','brag'].includes(store.get('dig-tab'))?store.get('dig-tab'):'shop');
 $('#mis').addEventListener('click',async e=>{
@@ -653,7 +656,7 @@ try{history.pushState({dig:1},'')}catch(e){}
 addEventListener('popstate',()=>{if(exiting)return;try{history.pushState({dig:1},'')}catch(e){}backPressed()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();backPressed()}});
 window.digGame={requestExit,backPressed,save:()=>{if(mode==='main')save()},peek:()=>({money:S.money,depth:depth(),layer:zoneAt(depth()).n,tool:S.tool,g:Object.assign({},S.g),boss:B?B.i:-1,bosses:S.bosses.slice(),recs:S.recs,pending:pending(),idle:idleDmg()/tileHp(depth()),click:clickDmg()/tileHp(depth()),dura:Object.assign({},S.dura),total:S.total})};
-const thruText=()=>`끝까지 판다\n서울에서 지구를 뚫고 반대편 남미까지 12,742km 관통!\n곡괭이질 ${S.swings.toLocaleString('ko-KR')}번 · 광석 ${S.ores.toLocaleString('ko-KR')}개 · 보물 ${S.finds}개 · 보물 도감 ${Object.keys(S.col).length}/${COL_TOTAL}`;
+const thruText=()=>`끝까지 판다\n서울에서 지구를 뚫고 반대편 남미까지 12,742km 관통!\n곡괭이질 ${S.swings.toLocaleString('ko-KR')}번 · 광석 ${S.ores.toLocaleString('ko-KR')}개 · 보물 ${S.finds}개 · 보물 도감 ${colGot()}/${COL_TOTAL}`;
 function throughModal(){show(`<h2>지구를 뚫었다!</h2><p>서울 한복판에서 파기 시작해 지구 중심을 지나, 반대편 남미 하늘로 거꾸로 튀어나왔어요.</p><div class="d">12,742km</div><div class="share">${esc(thruText())}</div><button class="btn px" data-copy="thru">기록 복사하기</button> <button class="btn ghost px" data-close>계속 구경하기</button><p style="margin-top:10px">새 광산을 개척하면 탐사 기록 ${pending()}권을 받아 다음 도전이 훨씬 빨라져요.</p>`)}
 function resetMain(keep){S=Object.assign(fresh(),keep);MW.dug=new Set();MW.hp=new Map();MW.mx=S.mx;MW.my=S.my;MW.face=1;lastZone=null;if(mode==='main'){mvx=MW.mx;mvy=MW.my}}
 $('#dlg').addEventListener('click',e=>{
