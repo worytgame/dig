@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>끝까지 판다</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <style>
@@ -149,6 +149,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .toast{top:8px;padding:5px 12px;font-size:12px;line-height:1.45;border-width:2px;background:rgba(0,0,0,.82);max-width:88%;white-space:normal;width:max-content}
 .toast.show{animation:tdrop .18s steps(3)}.toast small{color:var(--soft)}
 @keyframes tdrop{from{transform:translate(-50%,-140%)}to{transform:translate(-50%,0)}}
+html,body,button,.stage,.pad,.mtabs,.card{touch-action:manipulation}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.share,.share *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #mBoost{display:none}
 @media(min-width:761px){#mainPanel{display:flex;flex-direction:column}#mainPanel>.dash{order:-1;margin-bottom:18px}}
 @media(hover:none){.hintk{display:none}.bar{grid-template-columns:1fr}}
@@ -862,6 +865,10 @@ document.addEventListener('visibilitychange',()=>{
  gainBuf=0;save();
 });
 }
+
+['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 
 </script>
 </body>
