@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>끝까지 판다</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <style>
@@ -98,15 +98,19 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .fixall{min-height:38px;padding:4px 12px;background:#3a201c;color:#ffb0a0;font-size:13px;opacity:.6}.fixall.can{background:#ff7a5a;color:#2a0d05;opacity:1}
 .mhud,.mtabs{display:none}
 @media(max-width:760px){
- .wrap{padding:0 10px 40px;gap:0}
+ html,body{height:100%}body{overflow:hidden}
+ .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:max(env(safe-area-inset-top),10px) max(env(safe-area-inset-right),10px) 0 max(env(safe-area-inset-left),10px)}
+ .left{flex:none}
+ #panel{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:max(env(safe-area-inset-bottom),14px)}
+ .top{min-height:44px;padding-right:112px}
  .top{display:flex;align-items:center;justify-content:space-between}.top p{display:none}.top h1{font-size:22px;margin:0 0 6px}
- .left{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0 6px;box-shadow:0 8px 12px rgba(0,0,0,.45)}
+ .left{position:relative;z-index:6;background:var(--bg);padding:0 0 6px;box-shadow:0 8px 12px rgba(0,0,0,.45)}
  .mhud{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--panel);padding:6px 10px;margin-bottom:6px}
  .mm{color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mm b{font:24px Galmuri14,sans-serif}
  .md{text-align:right;line-height:1.2}.md b{display:block;font-size:15px}.md small{font-size:11px;color:var(--soft)}
  #mBoost{min-height:40px;padding:4px 8px;background:var(--bg);font-size:12px;color:var(--gem)}#mBoost:disabled{opacity:.5}
  .stage{height:31svh;min-height:190px}.pad{margin-top:6px}.pad button{min-height:50px}.fever{margin-top:6px}
- .mtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:sticky;top:var(--lh,0px);z-index:5;background:var(--panel);margin:10px 0 12px}
+ .mtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:sticky;top:0;z-index:5;background:var(--panel);margin:8px 0 12px}
  .mtabs button{position:relative;min-height:46px;background:none;border:0;color:var(--soft);font:14px Galmuri14,sans-serif}
  .mtabs button.on{background:var(--gold);color:#2a1c00}
  .mtabs i{position:absolute;top:6px;right:8px;width:8px;height:8px;background:#ff5a4a;display:none}.mtabs i.on{display:block}
@@ -114,11 +118,11 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
  body[data-tab=shop] .tp[data-tab=shop],body[data-tab=mis] .tp[data-tab=mis],body[data-tab=mine] .tp[data-tab=mine],body[data-tab=col] .tp[data-tab=col],body[data-tab=brag] .tp[data-tab=brag]{display:block!important}
  .dash .money{display:none}.sec{margin-top:0}.pres{margin-top:12px}
 }
-.dlg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;padding:16px;z-index:9}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;place-items:center;padding:max(env(safe-area-inset-top),16px) max(env(safe-area-inset-right),16px) max(env(safe-area-inset-bottom),16px) max(env(safe-area-inset-left),16px);z-index:9}
 .dlg.show{display:grid}.dlg>div{background:var(--panel);padding:20px;max-width:380px;width:100%;text-align:center}
 .dlg h2{font-size:24px;margin-bottom:8px;color:var(--gold)}.dlg p{color:var(--soft);font-size:14px}.dlg .d{font-size:32px;color:var(--gem);margin:10px 0}
 </style>
-<section>
+<section id="panel">
 <nav class="mtabs px" id="mtabs" aria-label="메뉴"><button data-t="shop">상점<i></i></button><button data-t="mis">미션<i></i></button><button data-t="mine">광산<i></i></button><button data-t="col">도감<i></i></button><button data-t="brag">자랑<i></i></button></nav>
 <div id="mainPanel">
  <div class="dash px tp" data-tab="mine">
@@ -394,7 +398,7 @@ function renderExtras(){
 let seenColN=+(store.get('dig-colseen')||0),seenMileN=+(store.get('dig-mileseen')||0);
 function setTab(t){document.body.dataset.tab=t;store.set('dig-tab',t);document.querySelectorAll('#mtabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  if(t==='col'){seenColN=Object.keys(S.col).length;store.set('dig-colseen',seenColN)}if(t==='brag'){seenMileN=S.miles.length;store.set('dig-mileseen',seenMileN)}
- const sec=$('#mtabs').parentElement,target=scrollY+sec.getBoundingClientRect().top-$('.left').offsetHeight;if(scrollY>target)scrollTo({top:Math.max(0,target),behavior:'auto'});ui()}
+ const pn=$('#panel');if(getComputedStyle(pn).overflowY==='auto'){pn.scrollTop=0}else{const target=scrollY+pn.getBoundingClientRect().top-$('.left').offsetHeight;if(scrollY>target)scrollTo({top:Math.max(0,target),behavior:'auto'})}ui()}
 $('#mtabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTab(b.dataset.t)});
 $('#mBoost').addEventListener('click',()=>$('#boost').click());
 const leftEl=$('.left'),lro=new ResizeObserver(()=>document.documentElement.style.setProperty('--lh',leftEl.offsetHeight+'px'));lro.observe(leftEl);
@@ -520,12 +524,25 @@ $('#boost').addEventListener('click',()=>{const n=Date.now();if(n<S.boostCd)retu
 
 async function copyText(t,btn){const o=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent='복사 완료!'}catch(e){const sh=btn.parentElement.querySelector('.share');if(sh){const r=document.createRange();r.selectNodeContents(sh);const s=getSelection();s.removeAllRanges();s.addRange(r)}btn.textContent='선택됐어요, 복사해 주세요'}setTimeout(()=>btn.textContent=o,2000)}
 function show(h){$('#dlgIn').innerHTML=h;$('#dlg').classList.add('show')}
+/* ---------- 나가기 확인 ---------- */
+let exiting=false;
+function requestExit(){if(mode==='main')save();show(`<h2>게임을 나갈까요?</h2><p>지금까지 판 기록은 자동으로 저장돼요. 다시 들어오면 이어서 팔 수 있어요.</p><button class="btn px" data-exit>나가기</button> <button class="btn ghost px" data-close>계속 파기</button>`);$('#dlgIn').dataset.exit='1'}
+function doExit(){exiting=true;if(mode==='main')save();$('#dlg').classList.remove('show');
+ if(typeof window.digGameClose==='function'){window.digGameClose();return}
+ if(history.length>2){history.go(-2);setTimeout(()=>{if(document.visibilityState==='visible'){exiting=false;history.pushState({dig:1},'');show('<h2>저장 완료!</h2><p>이제 창을 닫아도 돼요.</p><button class="btn px" data-close>계속 파기</button>')}},600)}
+ else{exiting=false;show('<h2>저장 완료!</h2><p>이제 창을 닫아도 돼요.</p><button class="btn px" data-close>계속 파기</button>')}}
+function backPressed(){if(exiting)return;const d=$('#dlg');if(d.classList.contains('show')){d.classList.remove('show');return}requestExit()}
+try{history.pushState({dig:1},'')}catch(e){}
+addEventListener('popstate',()=>{if(exiting)return;try{history.pushState({dig:1},'')}catch(e){}backPressed()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();backPressed()}});
+window.digGame={requestExit,backPressed,save:()=>{if(mode==='main')save()}};
 const thruText=()=>`끝까지 판다\n서울에서 지구를 뚫고 반대편 남미까지 12,742km 관통!\n곡괭이질 ${S.swings.toLocaleString('ko-KR')}번 · 광석 ${S.ores.toLocaleString('ko-KR')}개 · 보물 ${S.finds}개 · 보물 도감 ${Object.keys(S.col).length}/${COL_TOTAL}`;
 function throughModal(){show(`<h2>지구를 뚫었다!</h2><p>서울 한복판에서 파기 시작해 지구 중심을 지나, 반대편 남미 하늘로 거꾸로 튀어나왔어요.</p><div class="d">12,742km</div><div class="share">${esc(thruText())}</div><button class="btn px" data-copy="thru">기록 복사하기</button> <button class="btn ghost px" data-close>계속 구경하기</button><p style="margin-top:10px">새 광산을 개척하면 탐사 기록 ${pending()}권을 받아 다음 도전이 훨씬 빨라져요.</p>`)}
 function resetMain(keep){S=Object.assign(fresh(),keep);MW.dug=new Set();MW.hp=new Map();MW.mx=S.mx;MW.my=S.my;MW.face=1;lastZone=null;if(mode==='main'){mvx=MW.mx;mvy=MW.my}}
 $('#dlg').addEventListener('click',e=>{
  const ct=e.target.closest('[data-copytext]');if(ct){copyText(decodeURIComponent(ct.dataset.copytext),ct);return}
  const cp=e.target.closest('[data-copy]');if(cp){copyText(thruText(),cp);return}
+ if(e.target.closest('[data-exit]')){doExit();return}
  if(e.target.closest('[data-close]')||e.target.id==='dlg')$('#dlg').classList.remove('show');
  if(e.target.closest('[data-pres]')){const p=pending();resetMain({recs:S.recs+p,best:S.best,total:S.total,finds:S.finds,ores:S.ores,swings:S.swings,thru:S.thru,col:S.col,miles:S.miles,mis:S.mis});seenCaves.clear();B=null;save();buildLists();ui();show(`<h2>새 광산 개척!</h2><p>탐사 기록 ${S.recs}권 덕분에 이제 모든 속도가 ${S.recs*25}% 빨라요.</p><button class="btn px" data-close>다시 파기</button>`)}
  if(e.target.closest('[data-wipe]')){store.del(KEY);resetMain({});buildLists();ui();$('#dlg').classList.remove('show')}
