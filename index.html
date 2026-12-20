@@ -89,7 +89,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .board{margin:10px 0 0;padding:0;list-style:none;counter-reset:r}.board li{counter-increment:r;display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;padding:8px 0;border-bottom:2px solid var(--bg)}.board li::before{content:counter(r);color:var(--gold)}.board li.me{color:var(--gem)}.board span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.board b{color:var(--gold);white-space:nowrap}
 .share{white-space:pre-wrap;background:#0d0912;padding:10px;font-size:13px;text-align:left;margin:10px 0;user-select:all}
-.colrow{background:var(--panel);padding:8px 10px;margin-bottom:6px}.colrow .row b{font-size:15px;color:var(--gold)}.colrow .row span{font-size:12px;color:var(--soft)}.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chips span{padding:2px 6px;font-size:12px;background:var(--bg);color:#7d7090}.chips span.on{color:var(--gold);background:#3a2d4a}
+.colrow{background:var(--panel);padding:8px 10px;margin-bottom:6px}.colrow .row b{font-size:15px;color:var(--gold)}.colrow .row span{font-size:12px;color:var(--soft)}.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.chips span{padding:2px 6px;font-size:12px;background:var(--bg);color:#7d7090}.chips span.on{color:var(--gold);background:#3a2d4a}.chips button.on{display:inline-flex;align-items:center;gap:4px;padding:2px 6px 2px 3px;font:inherit;font-size:12px;color:var(--gold);background:#3a2d4a;border:0;cursor:pointer}.chips button.on img{width:18px;height:18px;image-rendering:pixelated}.itemBig{display:block;width:168px;height:168px;margin:8px auto 12px;image-rendering:pixelated;background:#1c1428;padding:10px;box-sizing:content-box}
 .mile{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);padding:8px 10px;margin-bottom:6px;font-size:14px}.mile button{min-height:40px;padding:4px 12px;background:var(--gem);color:#06231f;font-size:13px;flex:none}
 .snd{min-height:36px;padding:4px 10px;background:var(--panel);color:var(--soft);font-size:12px}
 .bossbar{position:absolute;left:8px;right:8px;bottom:8px;background:#000;border:3px solid #ff4a3a;padding:4px 8px;font-size:14px;color:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}.bossbar span{color:#ff9a3d}.bossbar i{grid-column:1/-1;height:10px;background:#ff4a3a;display:block;transition:width .1s}
@@ -137,6 +137,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <section id="panel">
 <nav class="mtabs px" id="mtabs" aria-label="메뉴"><button data-t="shop">상점<i></i></button><button data-t="mis">미션<i></i></button><button data-t="mine">광산<i></i></button><button data-t="col">도감<i></i></button><button data-t="brag">자랑<i></i></button></nav>
 <div id="mainPanel">
+ <div class="sec tp" data-tab="mine"><h2>서울 지도</h2><p class="note" style="margin:-4px 0 8px">새 광산을 개척할 때 다음에 팔 동네를 고를 수 있어요. 동네마다 땅속 풍경, 보물, 비밀의 방이 달라요.</p><div id="hoods" class="hoods"></div></div>
  <div class="dash px tp" data-tab="mine">
   <div class="money"><b id="money">0</b> 원</div>
   <div class="meta"><div>깊이<b id="depth">0m</b></div><div>지층<b id="layer">흙</b></div><div>혼자 파는 속도<b id="idle">0칸/초</b></div></div>
@@ -146,9 +147,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
  <div class="sec tp" data-tab="mis"><h2>오늘의 미션 <span id="misNote" style="font-size:13px;color:var(--gold)"></span></h2><div id="mis"></div></div>
  <div class="sec tp" data-tab="shop"><h2>곡괭이</h2><div id="tool"></div></div>
  <div class="sec tp" data-tab="shop"><div class="row"><h2>광부 지원</h2><span class="fixbtns"><button class="px fixfree" id="fixFree" hidden>무료 수리</button><button class="px fixall" id="fixAll" hidden></button></span></div><p class="note" style="margin:-4px 0 8px">혼자 파는 속도와 한 번 누를 때 파는 힘이 함께 올라요. 장비는 화면을 켜 두고 파는 동안 닳아요(약 30분). 고장 나면 성능이 절반으로 떨어지니 수리해 주세요. 꺼 둔 동안은 닳지 않아요.</p><div id="helps"></div></div>
- <div class="sec tp" data-tab="col"><h2>보물 도감 <span id="colCnt" style="font-size:14px;color:var(--gold)"></span></h2><p class="note" style="margin:-4px 0 8px">동네마다 보물 8개. 처음 찾을 때마다 모든 수입 +3%. 절반은 비밀의 방에 숨어 있어요.</p><div id="col"></div></div>
+ <div class="sec tp" data-tab="col"><h2>보물 도감 <span id="colCnt" style="font-size:14px;color:var(--gold)"></span></h2><p class="note" style="margin:-4px 0 8px">동네마다 보물 8개. 처음 찾을 때마다 모든 수입 +3%. 찾은 보물을 누르면 크게 볼 수 있어요.</p><div id="col"></div></div>
  <div class="sec tp" data-tab="brag"><h2>자랑하기</h2><p class="note" style="margin:-4px 0 8px">유명한 높이와 깊이를 넘을 때마다 자랑 문구가 생겨요.</p><div id="miles"></div></div>
- <div class="sec tp" data-tab="mine"><h2>서울 지도</h2><p class="note" style="margin:-4px 0 8px">새 광산을 개척할 때 다음에 팔 동네를 고를 수 있어요. 동네마다 땅속 풍경, 보물, 비밀의 방이 달라요.</p><div id="hoods" class="hoods"></div></div>
  <div class="pres px tp" data-tab="mine">
   <div class="row"><h2>탐사 기록</h2><span class="d" style="font-size:24px;color:var(--gold)"><span id="recs">0</span>권</span></div>
   <p>새 광산을 개척하면 깊이, 돈, 장비가 처음으로 돌아가요. 대신 탐사 기록 1권당 모든 속도가 영구히 25% 빨라져요. 3,000m부터 개척할 수 있어요.</p>
@@ -299,8 +299,75 @@ const solid=(x,y)=>y>=0&&y<EARTH&&x>=0&&x<WW&&(bossRow(y)>=0||(!isTunnel(y)&&!G.
 const hoodBestOf=id=>S.hoodBest[id]||(id==='jongno'&&S.hoodBest.jongno===undefined?S.best:0);
 const hoodOpen=id=>S.best>=(HOODS.find(h=>h.id===id)||{unlock:0}).unlock;
 const colMul=()=>1+.03*colGot();
-const COL=[...HOODS.map(hd=>({hood:hd.id,n:hd.n,items:[...[0,1,2,3].map(i=>((hd.L[i]||{}).f||BASE[i].f)[0]),...[0,1,2,3].map(i=>(hd.R[i]||ROOM_DEF[i])[1])]})),
- {hood:null,n:'깊은 땅속',items:['공룡 알',ROOM_DEF[4][1],ROOM_DEF[5][1],ROOM_DEF[6][1],'다이아몬드',ROOM_DEF[7][1],ROOM_DEF[8][1],'지구의 심장']}];
+const COL=[...HOODS.map(hd=>{const it=[],src={};[0,1,2,3].map(i=>{const n=((hd.L[i]||{}).f||BASE[i].f)[0];it.push(n);src[n]=`${(hd.L[i]||{}).n||BASE[i].n}의 보물 상자`});
+  [0,1,2,3].map(i=>{const r=hd.R[i]||ROOM_DEF[i];it.push(r[1]);src[r[1]]=`비밀의 방 '${r[0]}'`});return{hood:hd.id,n:hd.n,items:it,src}}),
+ {hood:null,n:'깊은 땅속',items:['공룡 알',ROOM_DEF[4][1],ROOM_DEF[5][1],ROOM_DEF[6][1],'다이아몬드',ROOM_DEF[7][1],ROOM_DEF[8][1],'지구의 심장'],
+  src:{'공룡 알':'공룡 화석층의 보물 상자',[ROOM_DEF[4][1]]:`비밀의 방 '${ROOM_DEF[4][0]}'`,[ROOM_DEF[5][1]]:`비밀의 방 '${ROOM_DEF[5][0]}'`,[ROOM_DEF[6][1]]:`비밀의 방 '${ROOM_DEF[6][0]}'`,'다이아몬드':'보석 광맥의 보물 상자',[ROOM_DEF[7][1]]:`비밀의 방 '${ROOM_DEF[7][0]}'`,[ROOM_DEF[8][1]]:`비밀의 방 '${ROOM_DEF[8][0]}'`,'지구의 심장':'내핵의 보물 상자'}}];
+const ICON_SHAPE={
+coin:["...oooooo...",".ooaaaaaaoo.",".oaccaaaabo.","oacaaaaaaabo","oaaaaddaaabo","oaaaddddaabo","oaaaddddaabo","oaaaaddaaabo","oaaaaaaaaabo",".oaaaaaaabo.",".oobbbbbboo.","...oooooo..."],
+ticket:["............","............","oooooooooooo","occaaaaodaao","oabbbaaodaao","oaaaaaaodaao","oaaaaaaodaao","oabbbbaodaao","oaaaaaaodaao","oooooooooooo","............","............"],
+vase:["...oooooo...","....oaao....","....oaao....","...oacaao...","..oacaaabo..",".oacaaaaabo.",".oaaddddabo.",".oaaaaaaabo.",".oaaaaaaabo.","..oaaaaabo..","...oabbbo...","...ooooo...."],
+crown:["............","............","o....oo....o","oo..occo..oo","oao.oaao.oao","oaaooaaooaao","oaaaaaaaaaao","oadaadaadaao","oaaaaaaaaaao","obbbbbbbbbbo","oooooooooooo","............"],
+capsule:["....oooo....","...occaao...","..ocaaaabo..","..obbbbbbo..","..oaaaaabo..","..oadddabo..","..oadddabo..","..oaaaaabo..","..obbbbbbo..","..oaaaaabo..","...oaaabo...","....oooo...."],
+sign:["............","oooooooooooo","oaaaaaaaaaao","oaddadadddao","oaaaaaaaaaao","oaddddadddao","oaaaaaaaaaao","oooooooooooo",".....oo.....",".....bb.....",".....bb.....","....oooo...."],
+seal:["....oooo....","...occaao...","...oaaabo...","....obbo....","..oooooooo..",".ocaaaaaabo.",".oaaaaaaabo.",".oaaaaaaabo.",".obbbbbbbbo.",".oddddddddo.",".oddddddddo.","..oooooooo.."],
+key:["............","............",".oooo.......","oacaao......","oa..aoooooo.","oa..aaaaaaao","oabbaoooobao",".oooo...obo.","........oo..","............","............","............"],
+prop:["oo........oo","oaao....oaao",".oaao..oaao.","..oabooaao..","...ooddoo...","....oddo....","...ooddoo...","..oaaoobao..",".oaao..oabo.","oaao....oabo","oo........oo","............"],
+map:["............","oooooooooooo","oaaaaaaaaaao","oaddaaaaaaao","oaaadaaaaaao","oaaaadddaaao","oaaaaaaadaao","oaaaaaaeaeao","oaaaaaaaeaao","oaaaaaaeaeao","obbbbbbbbbbo","oooooooooooo"],
+book:["............",".ooooooooo..",".odaaaaaaao.",".odacccccao.",".odaaaaaaao.",".odacccccao.",".odaaaaaaao.",".odaaaaaaao.",".odaaaaaaao.",".oddbbbbbbo.",".oooooooooo.","............"],
+plane:["............",".....oo.....","....oaao....","oooooaaooooo","occaaaaaaaao","obbbbaabbbbo","oooooaaooooo","....oaao....","....oaao....","...ooaaoo...","...obbbbo...","...oooooo..."],
+phone:["...oooooo...","...oaaaao...","...oddddo...","...odcddo...","...oddddo...","...oddcdo...","...oddddo...","...oddddo...","...oaaaao...","...oacaao...","...oooooo...","............"],
+ring:["............",".....oo.....","....oddo....",".....oo.....","...oooooo...","..oaccaaao..",".oao....oao.",".oao....obo.",".oao....obo.","..oaaaaabo..","...oooooo...","............"],
+oar:["..........oo",".........oao","........oao.",".......oao..","......oao...",".....oao....","...ooao.....","..oaaco.....",".oaaao......","oaaao.......","oaao........",".oo........."],
+hook:[".....ooo....",".....oao....",".....oao....",".....oao....",".....oao....",".....oao....",".o...oao....","oao..oao....","oao..oao....","oaaooaao....",".oaaaao.....","..oooo......"],
+compass:["....oooo....","..ooaaaaoo..",".oaccaaaaao.",".oaaaadaaao.","oaaaaddaaaao","oaaaaddaaaao","oaaaaeeaaaao","oaaaaeeaaaao",".oaaaeaaaao.",".oaaaaaaabo.","..oobbbboo..","....oooo...."],
+flag:["oo..........","oboooooooooo","obaaaaaaaaao","obaacccaaaao","obaacdcaaaao","obaacccaaaao","obaaaaaaaaao","oboooooooooo","obo.........","obo.........","obo.........","ooo........."],
+pot:["............",".oooooooooo.",".oaaaaaaaao.",".odadadadao.",".oaaaaaaaao.",".oadadadaao.","..oaaaaaao..","..odadadao..","...oaaaao...","...odaado...","....oaao....",".....oo....."],
+egg:["............",".....oo.....","....occo....","...ocaaao...","..ocaadaao..","..oaaaaaao..",".oaadaaaabo.",".oaaaaadabo.",".oadaaaaabo.","..oaaaaabo..","...obbbbo...","....oooo...."],
+gem:["............","............","...oooooo...","..occaacao..",".occaaaaabo.","oooooooooooo",".oaaaaaaabo.","..oaaaaabo..","...oaaabo...","....oabo....",".....oo.....","............"],
+cluster:["......o.....",".....oco....",".o...oaao...","oco.oaabo.o.","oaaooaabooco","oaaooaaboaao","oabooaaboabo","oaboocaboabo","obbbbbbbbbbo","oddddddddddo","oooooooooooo","............"],
+mask:["..oooooooo..",".occaaaaaao.","oacaaaaaaaao","oaaaaaaaaaao","oaoooaaoooao","oaaaaaaaaaao",".oaaaooaaao.",".oaaaaaaaao.","..oaeeeeao..","..oaaaaaao..","...oaaaao...","....oooo...."],
+heart:["............","..oo....oo..",".occo..oaao.","occaaooaaaao","oaaaaaaaaaao","oaaaadaaaabo",".oaaddaaabo.","..oaaaaabo..","...oaaabo...","....oabo....",".....oo.....","............"]};
+const GOLD={o:'#3a2410',a:'#f0b83a',b:'#b07a1a',c:'#fff2a0',d:'#2e8a52',e:'#7a3a1a'};
+const ICON={
+'타임캡슐':['capsule',{o:'#2a2a30',a:'#9aa3ad',b:'#5f6770',c:'#eef3f7',d:'#e0b45a'}],
+'옛날 승차권':['ticket',{o:'#4a3a28',a:'#e8d8a8',b:'#8a7a5a',c:'#fff6d8',d:'#c0402a'}],
+'조선 백자':['vase',{o:'#4a5560',a:'#eef4f2',b:'#b8c4c8',c:'#ffffff',d:'#3a62b8'}],
+'금관 조각':['crown',{...GOLD,a:'#c89a3a',b:'#7a5a1a'}],
+'올림픽 기념주화':['coin',{o:'#3a2a10',a:'#c8ccd4',b:'#7d8290',c:'#ffffff',d:'#3a62b8'}],
+'유령역 표지판':['sign',{o:'#1a2a20',a:'#2e8a52',b:'#555',c:'#fff',d:'#eaffea'}],
+'임금님의 옥새':['seal',{o:'#3a2410',a:'#f0b83a',b:'#b07a1a',c:'#fff2a0',d:'#c0302a'}],
+'신라 금관':['crown',GOLD],
+'금고 열쇠':['key',{o:'#2a2a30',a:'#b0b8c0',b:'#6a7078',c:'#ffffff'}],
+'급행열차 승차권':['ticket',{o:'#2a2a40',a:'#d8e4f0',b:'#7a8a9a',c:'#ffffff',d:'#c8a020'}],
+'녹슨 프로펠러':['prop',{o:'#2a1a10',a:'#a8643a',b:'#6a3a1a',d:'#555'}],
+'나루터 엽전':['coin',{o:'#2a1a08',a:'#a8823a',b:'#6a501a',c:'#e0c070',d:'#2a1a08'}],
+'비밀 작전 지도':['map',{o:'#2a3020',a:'#a8b088',b:'#6a7050',d:'#c0302a',e:'#c0302a'}],
+'첫 지하철 노선도':['map',{o:'#2a2a30',a:'#f4f0e4',b:'#a8a49a',d:'#2a5ab8',e:'#2e8a52'}],
+'은빛 비행기 모형':['plane',{o:'#2a2a38',a:'#d8dee8',b:'#8a92a0',c:'#ffffff'}],
+'나룻배 장부':['book',{o:'#2a1a10',a:'#e8d8b0',b:'#a89870',c:'#7a6a4a',d:'#8a3a20'}],
+'잃어버린 휴대폰':['phone',{o:'#101014',a:'#3a3a44',c:'#9fe0ff',d:'#2a4a70'}],
+'커플링':['ring',{o:'#3a2410',a:'#f0b83a',b:'#b07a1a',c:'#fff2a0',d:'#9fe0ff'}],
+'나룻배 노':['oar',{o:'#2a1a0a',a:'#a8743a',c:'#e0b070'}],
+'청동 낚싯바늘':['hook',{o:'#1a2a20',a:'#5aa080',c:'#a0e0c0'}],
+'황금 오리배 열쇠':['key',{...GOLD}],
+'선장의 나침반':['compass',{o:'#2a1a0a',a:'#f4ecd8',b:'#a8843a',c:'#ffffff',d:'#c0302a',e:'#3a62b8'}],
+'임금님 배 깃발':['flag',{o:'#2a1a0a',a:'#c0302a',b:'#a8743a',c:'#f0b83a',d:'#c0302a'}],
+'빗살무늬 토기':['pot',{o:'#2a1a0a',a:'#a8744a',b:'#6a4a2a',d:'#5a3a1a'}],
+'공룡 알':['egg',{o:'#4a4030',a:'#f0e6cc',b:'#b8a88a',c:'#ffffff',d:'#8a7a5a'}],
+'티라노사우루스 알':['egg',{o:'#2a3020',a:'#a8c07a',b:'#6a8050',c:'#e0f0c0',d:'#4a5a30'}],
+'거대 자수정':['cluster',{o:'#24163a',a:'#b07ae0',b:'#7a4ab0',c:'#f0d8ff',d:'#6e6a66'}],
+'금광 보물 지도':['map',{o:'#3a2a10',a:'#e8d0a0',b:'#a8905a',d:'#8a5a2a',e:'#c0302a'}],
+'다이아몬드':['gem',{o:'#1a3040',a:'#9fe8f0',b:'#4ab0c8',c:'#ffffff'}],
+'전설의 다이아몬드':['gem',{o:'#3a1030',a:'#ff8ad8',b:'#c04aa0',c:'#ffffff'}],
+'황금 가면':['mask',{...GOLD,e:'#c0302a'}],
+'지구의 심장':['heart',{o:'#5a1a08',a:'#ff7a3a',b:'#c0401a',c:'#fff1a8',d:'#ffd54a'}]};
+function iconURL(n,px){const I=ICON[n];if(!I)return'';const sh=ICON_SHAPE[I[0]],pal=I[1],c=document.createElement('canvas');c.width=c.height=12*px;const g=c.getContext('2d');
+ sh.forEach((r,y)=>[...r].forEach((ch,x)=>{const col=pal[ch]||(ch==='.'?null:pal.a);if(!col)return;g.fillStyle=col;g.fillRect(x*px,y*px,px,px)}));return c.toDataURL()}
+const ICON_CACHE={};const iconSm=n=>ICON_CACHE[n]||(ICON_CACHE[n]=iconURL(n,2));
+function itemModal(n){const c=COL.find(c=>c.items.includes(n)),src=(c&&c.src&&c.src[n])||'';
+ show(`<h2>${esc(n)}</h2><img class="itemBig" alt="${esc(n)}" src="${iconURL(n,14)}"><p>${esc(c?c.n:'')} · ${esc(src)}</p><p class="note">지금까지 ${S.col[n]||0}번 찾았어요</p><button class="btn px" data-close>닫기</button>`)}
+
 const COLSET=new Set(COL.flatMap(c=>c.items));
 const colGot=()=>COL.reduce((a,c)=>a+c.items.filter(n=>S.col[n]).length,0);
 const COL_TOTAL=COL.reduce((a,c)=>a+c.items.length,0);
@@ -464,7 +531,7 @@ function renderExtras(){
   $('#mis').innerHTML=S.mis.list.map((m,i)=>`<div class="mis${m.c?' done':''}"><div><b>${misTitle(m)}</b><div class="mbar"><i style="width:${m.p/m.n*100}%"></i></div><small>${m.p.toLocaleString('ko-KR')} / ${m.n.toLocaleString('ko-KR')}</small></div>${m.c?'<span class="rw">완료</span>':m.p>=m.n?`<button class="px" data-claim="${i}">보상 받기<br>${rw}원</button>`:`<span class="rw">보상 ${rw}원${(S.mis.rr||0)<3?`<br><button class="px reroll" data-rr="${i}">${AD.label('바꾸기')}</button>`:''}</span>`}</div>`).join('')}
  const got=colGot();$('#colCnt').textContent=`${got}/${COL_TOTAL} · 수입 +${got*3}%`;
  $('#col').innerHTML=COL.map(c=>{const n=c.items.filter(x=>S.col[x]).length,lock=c.hood&&!hoodOpen(c.hood)&&c.hood!==HOOD.id;
-  return`<div class="colrow"><div class="row"><b>${c.n}</b><span>${lock?`최고 ${fm(HOODS.find(h=>h.id===c.hood).unlock)}에서 열려요`:`${n}/${c.items.length}`}</span></div>${lock?'':`<div class="chips">${c.items.map(x=>`<span class="${S.col[x]?'on':''}">${S.col[x]?x:'???'}</span>`).join('')}</div>`}</div>`}).join('');
+  return`<div class="colrow"><div class="row"><b>${c.n}</b><span>${lock?`최고 ${fm(HOODS.find(h=>h.id===c.hood).unlock)}에서 열려요`:`${n}/${c.items.length}`}</span></div>${lock?'':`<div class="chips">${c.items.map(x=>S.col[x]?`<button class="on" data-item="${esc(x)}"><img src="${iconSm(x)}" alt="">${esc(x)}</button>`:`<span>???</span>`).join('')}</div>`}</div>`}).join('');
  const done=MILES.map((m,i)=>[m,i]).filter(([m])=>S.miles.includes(m[0])).reverse(),nx=MILES.find(m=>!S.miles.includes(m[0]));
  $('#miles').innerHTML=(nx?`<div class="mile" style="opacity:.55"><span>다음 목표: ${nx[1]} (${nx[2]})</span></div>`:'')+done.map(([m,i])=>`<div class="mile"><span>${m[1]}만큼 팠다! (${m[2]})</span><button class="px" data-mile="${i}">자랑하기</button></div>`).join('');
 }
@@ -643,6 +710,7 @@ $('#fixAll').addEventListener('click',()=>{let n=0;HELPS.filter(d=>own(d.id)&&du
 $('#boost').addEventListener('click',async()=>{if(Date.now()<S.boostCd)return;if(!await AD.reward('boost'))return;const n=Date.now();S.boostEnd=n+30000;S.boostCd=n+150000;SFX.fever();ui()});
 
 async function copyText(t,btn){const o=btn.textContent;try{await navigator.clipboard.writeText(t);btn.textContent='복사 완료!'}catch(e){const sh=btn.parentElement.querySelector('.share');if(sh){const r=document.createRange();r.selectNodeContents(sh);const s=getSelection();s.removeAllRanges();s.addRange(r)}btn.textContent='선택됐어요, 복사해 주세요'}setTimeout(()=>btn.textContent=o,2000)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(b){SFX.coin&&SFX.coin();itemModal(b.dataset.item)}});
 function show(h){$('#dlgIn').innerHTML=h;$('#dlg').classList.add('show')}
 /* ---------- 나가기 확인 ---------- */
 let exiting=false;
