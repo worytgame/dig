@@ -129,8 +129,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .bossretry{position:absolute;left:8px;right:8px;bottom:8px;z-index:2}.bossretry button{width:100%;min-height:48px;background:#ff4a3a;color:#fff;font:15px Galmuri14,sans-serif}
 .fixbtns{display:flex;gap:6px}.fixfree{min-height:38px;padding:4px 10px;background:var(--gem);color:#06231f;font-size:13px}.fixfree:disabled{opacity:.5}
 .mis .reroll{margin-top:4px;min-height:32px;padding:2px 8px;background:var(--bg);color:var(--soft);font-size:11px}
-.coach{position:fixed;z-index:8;background:#fff6d0;color:#2a1c00;padding:10px 12px;font-size:14px;line-height:1.5;border:3px solid #0d0912;box-shadow:4px 4px 0 #0d0912}.coach b{color:#b8400f}
-.coach::after{content:"";position:absolute;left:var(--ax,50%);width:12px;height:12px;background:#fff6d0;border:3px solid #0d0912;transform:translateX(-50%) rotate(45deg)}.coach[data-side=up]::after{bottom:-9px;border-top:0;border-left:0}.coach[data-side=down]::after{top:-9px;border-bottom:0;border-right:0}
+.coach{position:fixed;z-index:8;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 24px);background:#fff6d0;color:#2a1c00;padding:5px 4px 5px 10px;font-size:13px;line-height:1.3;white-space:nowrap;border:2px solid #0d0912;box-shadow:3px 3px 0 #0d0912;pointer-events:none}
+.coach .coachskip{pointer-events:auto;min-height:26px;min-width:26px;text-decoration:none;font-size:12px;color:#8a6a40}.coach b{color:#b8400f}
+.coach::after{content:"";position:absolute;left:var(--ax,50%);width:9px;height:9px;background:#fff6d0;border:3px solid #0d0912;transform:translateX(-50%) rotate(45deg)}.coach[data-side=up]::after{bottom:-7px;border-top:0;border-left:0}.coach[data-side=down]::after{top:-7px;border-bottom:0;border-right:0}
 .coachrow{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px}.coachskip{background:none;border:0;color:#8a6a40;font-size:12px;text-decoration:underline;min-height:32px;padding:0}.coachok{min-height:36px;padding:4px 14px;background:var(--gem);color:#06231f;font-size:13px}
 .coach-on{outline:3px solid var(--gold)!important;outline-offset:3px;animation:cpulse 1s steps(2) infinite}@keyframes cpulse{50%{outline-color:#fff}}
 .hoods{display:grid;gap:8px}.hood{background:var(--panel);padding:10px 12px}.hood.on{outline:3px solid var(--gold);outline-offset:-3px}.hood.lock{opacity:.5}.hood b{font-size:17px;color:var(--gold)}.hood .row span{font-size:13px;color:var(--soft)}.hood small{display:block;font-size:13px;color:var(--soft);margin-top:4px}.hood .perk{color:var(--gem)}
@@ -220,7 +221,7 @@ body.titling .coach{display:none!important}
 </div>
 </section>
 </div>
-<div class="coach" id="coach" hidden><div id="coachTxt"></div><div class="coachrow"><button class="coachskip" id="coachSkip">안내 건너뛰기</button><button class="px coachok" id="coachOk" hidden>좋아요!</button></div></div>
+<div class="coach" id="coach" hidden><span id="coachTxt"></span><button class="coachskip" id="coachSkip" aria-label="안내 건너뛰기">✕</button></div>
 <div class="title" id="title" role="button" aria-label="게임 시작"><div class="tIn"><div class="tLogo">끝까지<br>판다</div><img id="tMiner" alt=""><div class="tSub">서울 한복판에서 지구 반대편까지</div><div class="tTap">화면을 눌러 시작</div></div></div>
 <div class="dlg" id="dlg"><div class="px" id="dlgIn"></div></div>
 
@@ -690,27 +691,26 @@ function renderExtras(){
 }
 /* ---------- 튜토리얼 ---------- */
 const TUT=[null,
- {t:()=>'▼ <b>아래로</b>를 눌러 땅을 파 보세요!',el:()=>'#dDown',done:()=>S.swings>=6},
- {t:()=>S.money>=toolCost()?'돈이 모였어요! <b>곡괭이</b>를 강화해 보세요':`계속 파서 곡괭이 강화 비용 <b>${fmt(toolCost())}원</b>을 모아 보세요 (지금 ${fmt(S.money)}원)`,el:()=>S.money>=toolCost()?'#toolBtn':'#dDown',tab:'shop',done:()=>S.tool>=1},
- {t:()=>{const c=cost(HELPS[0]);return S.money>=c?'이번엔 광부를 도와줄 <b>든든한 도시락</b>을 사 보세요':`도시락 값 <b>${fmt(c)}원</b>을 모아 보세요 (지금 ${fmt(S.money)}원). 도시락이 있으면 혼자서도 더 빨리 파요`},el:()=>S.money>=cost(HELPS[0])?'[data-buy="lunch"]':'#dDown',tab:'shop',done:()=>own('lunch')>=1},
- {t:()=>'맨 위 <b>다음 목표</b>를 향해 파 보세요. 목표를 이룰 때마다 보상을 받아요!',el:()=>'#goal',start:()=>{S.tutG=S.goalDone.length},done:()=>S.goalDone.length>(S.tutG===undefined?99:S.tutG)},
- {t:()=>'가만히 둬도 광부가 <b>혼자 천천히</b> 파요. 직접 누르면 훨씬 빨라요! <b>갈림길</b>이 나오면 보물 방을 탐험해 보세요',el:()=>'#stage',btn:'좋아요!',done:()=>false}];
+ {t:()=>'눌러서 땅을 파요!',el:()=>'#dDown',side:'down',done:()=>S.swings>=6},
+ {t:()=>'<b>곡괭이 강화!</b> 더 세게 파요',el:()=>'#toolBtn',tab:'shop',show:()=>S.money>=toolCost(),done:()=>S.tool>=1},
+ {t:()=>'<b>도시락</b>을 사면 혼자서도 빨라요',el:()=>'[data-buy="lunch"]',tab:'shop',show:()=>S.money>=cost(HELPS[0]),done:()=>own('lunch')>=1}];
+if(S.tut>=TUT.length&&S.tut<99)S.tut=99;
 let tutEl=null,tutStep=-1;
 function tutTick(){
- const c=$('#coach');
- if(mode!=='main'||FORK||W||!(S.tut>=1&&S.tut<TUT.length)||$('#dlg').classList.contains('show')){c.hidden=true;if(tutEl)tutEl.classList.remove('coach-on');tutEl=null;return}
+ const c=$('#coach'),hide=()=>{c.hidden=true;if(tutEl)tutEl.classList.remove('coach-on');tutEl=null;tutStep=-1};
+ if(mode!=='main'||FORK||W||B||!(S.tut>=1&&S.tut<TUT.length)||$('#dlg').classList.contains('show'))return hide();
  const st=TUT[S.tut];
  if(st.done()){S.tut++;SFX.mission();save();tutStep=-1;return tutTick()}
- if(tutStep!==S.tut){tutStep=S.tut;if(st.start)st.start();if(st.tab&&getComputedStyle($('#mtabs')).display!=='none'&&document.body.dataset.tab!==st.tab)setTab(st.tab)}
+ if(st.show&&!st.show())return hide();
+ if(tutStep!==S.tut){tutStep=S.tut;if(st.tab&&getComputedStyle($('#mtabs')).display!=='none'&&document.body.dataset.tab!==st.tab)setTab(st.tab)}
  const el=$(st.el());if(tutEl!==el){if(tutEl)tutEl.classList.remove('coach-on');tutEl=el;if(el){el.classList.add('coach-on');if($('#panel').contains(el))el.scrollIntoView({block:'nearest'})}}
- $('#coachTxt').innerHTML=st.t();$('#coachOk').hidden=!st.btn;if(st.btn)$('#coachOk').textContent=st.btn;
- c.hidden=false;if(!el)return;
- const r=el.getBoundingClientRect(),w=Math.min(300,innerWidth-24),ch=c.offsetHeight,above=r.top>ch+24;
- c.style.width=w+'px';c.style.left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2))+'px';
- c.style.top=(above?r.top-ch-14:Math.min(innerHeight-ch-12,r.bottom+14))+'px';c.dataset.side=above?'up':'down';
- c.style.setProperty('--ax',Math.max(16,Math.min(w-16,r.left+r.width/2-parseFloat(c.style.left)))+'px');
+ $('#coachTxt').innerHTML=st.t();c.hidden=false;if(!el)return;
+ const r=el.getBoundingClientRect(),w=Math.min(c.scrollWidth+4,innerWidth-24),ch=c.offsetHeight,
+  below=st.side==='down'?innerHeight-r.bottom>ch+18:!(r.top>ch+18),top=below?Math.min(innerHeight-ch-8,r.bottom+10):r.top-ch-10;
+ const left=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2));
+ c.style.left=left+'px';c.style.top=top+'px';c.dataset.side=below?'down':'up';
+ c.style.setProperty('--ax',Math.max(12,Math.min(w-12,r.left+r.width/2-left))+'px');
 }
-$('#coachOk').addEventListener('click',()=>{S.tut=99;save();tutTick();toast('<b>준비 완료!</b><br>지구 반대편까지 가 봐요')});
 $('#coachSkip').addEventListener('click',()=>{S.tut=99;save();tutTick()});
 
 /* ---------- 휴대폰 화면 ---------- */
