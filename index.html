@@ -41,6 +41,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .pad{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
 .pad button{min-height:64px;background:var(--panel);font:22px Galmuri14,sans-serif}
 .pad #dDown{background:var(--gem);color:#06231f;font-size:18px}
+#dDown,.stage{touch-action:none!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #dDown{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #dDown::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:calc(var(--hold,0)*100%);background:#06231f;opacity:.45}
 #dDown.holding{filter:brightness(1.08)}.pad #dDown small{display:block;font:12px Galmuri11,sans-serif}
@@ -980,13 +981,16 @@ $('#sideR').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefa
 
 /* ---------- 꾹 누르면 10초 동안 연속으로 파기 ---------- */
 const HOLD_MAX=10000,HOLD_GAP=160,HOLD_WAIT=300;let HOLD=null;
-function holdStart(){holdStop();HOLD={t0:Date.now(),next:Date.now()+HOLD_WAIT};$('#dDown').classList.add('holding')}
+function holdStart(touch){holdStop();HOLD={t0:Date.now(),next:Date.now()+HOLD_WAIT,touch:!!touch};$('#dDown').classList.add('holding')}
 function holdStop(){if(!HOLD)return;HOLD=null;const b=$('#dDown');b.classList.remove('holding');b.style.setProperty('--hold','0')}
 function holdTick(){if(!HOLD)return;const n=Date.now(),el=n-HOLD.t0;
  if(el>=HOLD_MAX){holdStop();toast('손을 뗐다가 다시 꾹 눌러요');return}
  $('#dDown').style.setProperty('--hold',(1-el/HOLD_MAX).toFixed(3));
  if(n>=HOLD.next){HOLD.next=n+HOLD_GAP;if(!$('#dlg').classList.contains('show'))swing(0,1,true)}}
-['pointerup','pointercancel','blur'].forEach(t=>addEventListener(t,holdStop));
+addEventListener('pointerup',e=>{if(!HOLD||!HOLD.touch||e.pointerType==='touch')holdStop()});
+addEventListener('pointercancel',e=>{if(HOLD&&!HOLD.touch)holdStop()});
+['touchend','touchcancel','blur'].forEach(t=>addEventListener(t,holdStop));
+function grabTouch(el,skip){el.addEventListener('touchstart',e=>{if(skip&&e.target.closest(skip))return;e.preventDefault()},{passive:false})}
 document.addEventListener('visibilitychange',holdStop);
 
 /* ---------- 조작 ---------- */
@@ -996,11 +1000,12 @@ stage.addEventListener('pointerdown',e=>{
  if(e.target.closest('#fork,#bossRetry,#mini,.sidebtn'))return;
  e.preventDefault();const r=stage.getBoundingClientRect(),{ox,oy}=view();
  const dx=(e.clientX-r.left)/sx-((G.mx-ox)*TS+8),dy=(e.clientY-r.top)/sy-((G.my-oy)*TS+8);
- swing(0,1);holdStart();
+ swing(0,1);holdStart(e.pointerType==='touch');
 });
-$('#dDown').addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();swing(0,1);holdStart()});
+$('#dDown').addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();swing(0,1);holdStart(e.pointerType==='touch')});
+grabTouch($('#dDown'));grabTouch(stage,'#fork,#bossRetry,#mini,.sidebtn,button');
 $('#dDown').addEventListener('click',e=>{if(e.detail===0)swing(0,1)});
-$('#dDown').addEventListener('pointerleave',holdStop);
+$('#dDown').addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')holdStop()});
 $('#dDown').addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keyup',e=>{if(HOLD&&HOLD.key)holdStop()});
 document.addEventListener('keydown',e=>{
