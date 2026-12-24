@@ -362,7 +362,7 @@ const hoodMul=()=>G===MW&&HOOD.id==='yeouido'?1.15:1;
 const bonusAt=d=>{const z=zoneAt(d);return hoodMul()*(z.far?LAYERS[LAYERS.length-1].v**BAL.vPow*(1+(d-CENTER)/CENTER):LAYERS[z.i].v**BAL.vPow)};
 const valueAt=d=>tileHp(d)*bonusAt(d);
 const hardAt=d=>LAYERS[zoneAt(d).i].h;
-const BAL={flow:2,goal:40,fixSec:45,vPow:.35,hpPow:1.3,hpDiv:10,toolMul:1.8,toolBase:25,toolGrow:8,clickRaw:1,idleRaw:1,chestInc:20,room:150,roomInc:120,boss:60,bossInc:90,misV:30,misInc:240};
+const BAL={wait:.5,flow:2,goal:40,fixSec:45,vPow:.35,hpPow:1.3,hpDiv:10,toolMul:1.8,toolBase:25,toolGrow:8,clickRaw:1,idleRaw:1,chestInc:20,room:150,roomInc:120,boss:60,bossInc:90,misV:30,misInc:240};
 function tileHp(y){y=Math.max(0,y);const z=zoneAt(y),nz=nextZone(y),st=Math.max(0,z.s),en=nz?nz.s:EARTH;return hardAt(y)*(1+st/BAL.hpDiv)**BAL.hpPow*(1+BAL.flow*(y-st)/Math.max(1,en-st))}
 const isTunnel=y=>y===20||y===21;
 const ROOM_DEF=[['1988 타임캡슐 방','올림픽 기념주화'],['폐쇄된 유령역','유령역 표지판'],['조선 왕실 비밀 창고','임금님의 옥새'],['신라 왕의 보물 방','신라 금관'],['공룡 둥지','티라노사우루스 알'],['수정 동굴의 방','거대 자수정'],['버려진 금광 사무소','금광 보물 지도'],['보석 왕의 금고','전설의 다이아몬드'],['고대 문명 유적','황금 가면']];
@@ -506,6 +506,8 @@ function repair(d){const c=fixCost(d);if(dura(d.id)>=100||S.money<c)return false
 const fev=()=>Date.now()<feverEnd?3:1;
 const idleDmg=()=>(BASE_IDLE+raw()*BAL.idleRaw)*recMul()*boostMul();
 const clickDmg=()=>mode==='chal'?CHAL_DMG*fev():(BAL.toolMul**S.tool+raw()*BAL.clickRaw)*recMul()*boostMul()*fev();
+const blockedAtBoss=()=>mode==='main'&&G===MW&&!B&&MW.my<EARTH&&bossRow(MW.my+1)>=0;
+const waitRate=()=>{const y=Math.max(1,MW.my);return idleDmg()/tileHp(y)*valueAt(y)*BAL.wait};
 const estIncome=()=>{const d=Math.max(1,depth());return(idleDmg()+clickDmg()/fev()*2)/tileHp(d)*valueAt(d)};
 const pending=()=>{const d=Math.max(0,MW.my+1);return d>=3000?Math.floor(Math.sqrt(Math.min(d,EARTH)/1000)):0};
 
@@ -1068,11 +1070,13 @@ function offline(sec,title){
  while(dmg>0&&guard++<200&&G.my<EARTH){fall();{const fr=forkAt(G.my);if(fr)roomSilent(fr)}const y=G.my+1;if(y>=EARTH)break;const nz=nextZone(y),lim=Math.min((nz?nz.s:EARTH)-y,EARTH-y,nextBossY(y)-y,nextForkRow(y)-y+1),n0=Math.min(Math.floor(dmg/tileHp(y)),lim),h=tileHp(y+n0/2),n=Math.min(Math.floor(dmg/h),lim);if(lim<1||(n<1&&y>21))break;
   if(y<=21){act(0,1,Math.min(dmg,h*Math.max(1,22-y)),false);dmg-=Math.min(dmg,h*Math.max(1,22-y));continue}
   credit(n*valueAt(y+n/2));for(let j=Math.max(y,y+n-80);j<y+n;j++)G.dug.add(key(G.mx,j));G.my=y+n-1;dmg-=n*h}
- fall();{const fr=forkAt(G.my);if(fr)roomSilent(fr)}gainBuf=0;checkZone();checkGoals(true);G=saveG;OFFLINE=false;
+ fall();{const fr=forkAt(G.my);if(fr)roomSilent(fr)}gainBuf=0;checkZone();checkGoals(true);
+ let waitGain=0;if(dmg>0&&bossRow(MW.my+1)>=0){const bb=S.boostEnd;S.boostEnd=0;const idl=idleDmg(),rate=waitRate();S.boostEnd=bb;if(idl>0)waitGain=credit(dmg/idl*rate)}
+ G=saveG;OFFLINE=false;
  const rmTxt=offRooms?` · 비밀의 방 <b>${offRooms}곳</b> 발견`:'';
- const dd=Math.max(0,MW.my+1)-d0;if(dd<=0){if(bossRow(MW.my+1)>=0&&sec>300)offBanner(`쉬는 동안 수호자 <b>${jo(BOSS_DEF[bossRow(MW.my+1)],'</b>이','</b>가')} 길을 막고 있었어요. 직접 물리쳐 주세요!`,0);return}
+ const dd=Math.max(0,MW.my+1)-d0;if(dd<=0){if(bossRow(MW.my+1)>=0&&sec>60){const g=S.money-m0;offBanner(`${title} · 수호자 <b>${jo(BOSS_DEF[bossRow(MW.my+1)],'</b>이','</b>가')} 길을 막고 있어서, 광부가 주변을 캐며 <b>+${fmt(g)}원</b> 벌었어요. 직접 물리쳐 주세요!`,g)}return}
  const hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60),gain=S.money-m0;
- offBanner(`${title} · ${hh?hh+'시간 ':''}${mm}분 동안 혼자 <b>+${fm(dd)}</b> 파고 <b>+${fmt(gain)}원</b> 벌었어요${rmTxt}${bossRow(MW.my+1)>=0?` · 수호자 <b>${jo(BOSS_DEF[bossRow(MW.my+1)],'</b>이','</b>가')} 길을 막고 있어요`:''}`,gain);
+ offBanner(`${title} · ${hh?hh+'시간 ':''}${mm}분 동안 혼자 <b>+${fm(dd)}</b> 파고 <b>+${fmt(gain)}원</b> 벌었어요${rmTxt}${bossRow(MW.my+1)>=0?` · 수호자 <b>${BOSS_DEF[bossRow(MW.my+1)]}</b> 앞에서 기다리며 주변을 캤어요${waitGain?` (그중 +${fmt(waitGain)}원)`:''}`:''}`,gain);
 }
 let offGain=0,offT;
 function offBanner(html,gain){offGain=gain;const o=$('#offbar');$('#offTxt').innerHTML=html;$('#offX2').hidden=!(gain>0);$('#offX2').textContent=AD.label('2배 받기');o.hidden=false;clearTimeout(offT);offT=setTimeout(()=>{o.hidden=true},60000)}
@@ -1092,6 +1096,7 @@ let prev=performance.now(),acc=0,sv=0,idleAcc=0,idleFT=0,lastSwingAt=0;
 function loop(t){
  const dt=Math.min(.5,(t-prev)/1000);prev=t;
  if(mode==='main'){const g0=gainBuf;act(0,1,idleDmg()*dt,false);idleAcc+=Math.max(0,gainBuf-g0);gainBuf=g0;walkTick(dt);
+  if(blockedAtBoss()&&!FORK&&!W)idleAcc+=credit(waitRate()*dt)||0;
   if(FORK&&Date.now()>FORK.t&&!document.hidden)pickFork(true);
   eventTick(dt);holdTick();
   idleFT+=dt;if(idleFT>1.6){idleFT=0;if(idleAcc>0&&Date.now()-lastSwingAt>1500&&!B)floatText(`+${fmt(idleAcc)}원`);idleAcc=0}}
@@ -1111,7 +1116,7 @@ document.addEventListener('visibilitychange',()=>{
  prev=performance.now();if(mode!=='main')return;
  const a=Math.min(8*3600,(Date.now()-S.last)/1000);
  if(!S.mis||S.mis.day!==DAY){S.mis=genMissions();uiDirty=true}
- if(a>60)offline(a,'다녀오셨어요?');else if(a>0)act(0,1,idleDmg()*a,false);
+ if(a>60)offline(a,'다녀오셨어요?');else if(a>0){if(blockedAtBoss())credit(waitRate()*a);act(0,1,idleDmg()*a,false)}
  gainBuf=0;save();
 });
 }
