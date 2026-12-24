@@ -40,7 +40,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tag.time{left:50%;transform:translateX(-50%);top:8px;font-size:18px;color:#ff9a3d;border-color:#ff9a3d}
 .pad{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
 .pad button{min-height:64px;background:var(--panel);font:22px Galmuri14,sans-serif}
-.pad #dDown{background:var(--gem);color:#06231f;font-size:18px}.pad #dDown small{display:block;font:12px Galmuri11,sans-serif}
+.pad #dDown{background:var(--gem);color:#06231f;font-size:18px}
+#dDown{position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#dDown::after{content:'';position:absolute;left:0;bottom:0;height:5px;width:calc(var(--hold,0)*100%);background:#06231f;opacity:.45}
+#dDown.holding{filter:brightness(1.08)}.pad #dDown small{display:block;font:12px Galmuri11,sans-serif}
 .pad button:active{transform:translate(2px,2px)}
 .float{position:absolute;pointer-events:none;font:14px Galmuri11,sans-serif;color:var(--gold);text-shadow:2px 2px 0 #000;animation:up .8s steps(8) forwards;white-space:nowrap}
 @keyframes up{to{transform:translateY(-48px);opacity:0}}
@@ -648,7 +651,7 @@ function checkSpots(){
 }
 const roomText=r=>`끝까지 판다\n서울 땅속 ${fm(depth())} 아래에서 비밀의 방 「${r.n}」 발견!\n${r.item} 획득 ✨ · 보물 도감 ${colGot()}/${COL_TOTAL}`;
 const mileText=m=>`끝까지 판다\n서울 땅을 ${m[1]}(${m[2]})만큼 팠어요! ⛏\n최고 깊이 ${fm(Math.max(S.best,depth()))} · 보물 도감 ${colGot()}/${COL_TOTAL}`;
-function swing(dx,dy){
+function swing(dx,dy,hold){
  ac();
  if(mode==='main'&&FORK){const f=$('#fork');f.classList.remove('nudge');void f.offsetWidth;f.classList.add('nudge');return}
  if(mode==='main'&&W){walkStep();return}
@@ -656,7 +659,7 @@ function swing(dx,dy){
  strikeT=.12;lastSwingAt=Date.now();if(mode==='main')S.swings++;prog('swing');wear(.03);
  if(B){B.hp-=clickDmg();hitFlash=.1;shakeT=.08;SFX.hit();const y=LAYERS[B.i].at-1;for(let j=0;j<5;j++)parts.push({x:(14+Math.random()*3)*TS,y:y*TS+6,vx:(Math.random()-.5)*3,vy:-1.5-Math.random()*1.5,c:j%2?'#8a8590':'#ff4a3a',s:2,life:.6});if(B.hp<=0)winBoss()}
  else{const o=S.ores,f=S.finds;act(dx,dy,clickDmg(),true);if(S.finds===f){if(S.ores>o)SFX.ore();else SFX.dig()}}
- if(Date.now()>=feverEnd){fever=Math.min(100,fever+7);if(fever>=100){fever=0;feverEnd=Date.now()+6000;SFX.fever();prog('fever');toast('<b>불꽃 연타!</b><br>6초 동안 곡괭이질 ×3')}}
+ if(!hold&&Date.now()>=feverEnd){fever=Math.min(100,fever+7);if(fever>=100){fever=0;feverEnd=Date.now()+6000;SFX.fever();prog('fever');toast('<b>불꽃 연타!</b><br>6초 동안 곡괭이질 ×3')}}
  if(gainBuf>0){floatText(`+${fmt(gainBuf)}원`);gainBuf=0}
  ui();
 }
@@ -722,7 +725,7 @@ function renderExtras(){
 }
 /* ---------- 튜토리얼 ---------- */
 const TUT=[null,
- {t:()=>'눌러서 땅을 파요!',el:()=>'#dDown',side:'down',done:()=>S.swings>=6},
+ {t:()=>'눌러서 파요! <b>꾹</b> 누르면 계속 파요',el:()=>'#dDown',side:'down',done:()=>S.swings>=6},
  {t:()=>'<b>곡괭이 강화!</b> 더 세게 파요',el:()=>'#toolBtn',tab:'shop',show:()=>S.money>=toolCost(),done:()=>S.tool>=1},
  {t:()=>'<b>도시락</b>을 사면 혼자서도 빨라요',el:()=>'[data-buy="lunch"]',tab:'shop',show:()=>S.money>=cost(HELPS[0]),done:()=>own('lunch')>=1}];
 if(S.tut>=TUT.length&&S.tut<99)S.tut=99;
@@ -974,6 +977,18 @@ function goSide(d){const v=SIDE[d];if(!v||W||FORK)return;W={tgt:v.x,col:G.mx,dir
 $('#sideL').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();ac();goSide('-1')});
 $('#sideR').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();ac();goSide('1')});
 
+
+/* ---------- 꾹 누르면 10초 동안 연속으로 파기 ---------- */
+const HOLD_MAX=10000,HOLD_GAP=160,HOLD_WAIT=300;let HOLD=null;
+function holdStart(){holdStop();HOLD={t0:Date.now(),next:Date.now()+HOLD_WAIT};$('#dDown').classList.add('holding')}
+function holdStop(){if(!HOLD)return;HOLD=null;const b=$('#dDown');b.classList.remove('holding');b.style.setProperty('--hold','0')}
+function holdTick(){if(!HOLD)return;const n=Date.now(),el=n-HOLD.t0;
+ if(el>=HOLD_MAX){holdStop();toast('손을 뗐다가 다시 꾹 눌러요');return}
+ $('#dDown').style.setProperty('--hold',(1-el/HOLD_MAX).toFixed(3));
+ if(n>=HOLD.next){HOLD.next=n+HOLD_GAP;if(!$('#dlg').classList.contains('show'))swing(0,1,true)}}
+['pointerup','pointercancel','blur'].forEach(t=>addEventListener(t,holdStop));
+document.addEventListener('visibilitychange',holdStop);
+
 /* ---------- 조작 ---------- */
 function floatText(tx){const f=document.createElement('div');f.className='float';f.textContent=tx;const{ox,oy}=view();
  f.style.left=Math.min(stage.clientWidth-110,((G.mx-ox)*TS+18)*sx)+'px';f.style.top=((G.my-oy)*TS-6)*sy+'px';stage.appendChild(f);setTimeout(()=>f.remove(),800)}
@@ -981,13 +996,17 @@ stage.addEventListener('pointerdown',e=>{
  if(e.target.closest('#fork,#bossRetry,#mini,.sidebtn'))return;
  e.preventDefault();const r=stage.getBoundingClientRect(),{ox,oy}=view();
  const dx=(e.clientX-r.left)/sx-((G.mx-ox)*TS+8),dy=(e.clientY-r.top)/sy-((G.my-oy)*TS+8);
- swing(0,1);
+ swing(0,1);holdStart();
 });
-$('#dDown').addEventListener('click',()=>swing(0,1));
+$('#dDown').addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();swing(0,1);holdStart()});
+$('#dDown').addEventListener('click',e=>{if(e.detail===0)swing(0,1)});
+$('#dDown').addEventListener('pointerleave',holdStop);
+$('#dDown').addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keyup',e=>{if(HOLD&&HOLD.key)holdStop()});
 document.addEventListener('keydown',e=>{
  if($('#dlg').classList.contains('show')||(e.target.tagName==='BUTTON'&&e.key===' '))return;
  const m={ArrowDown:[0,1],s:[0,1],' ':[0,1],Enter:[0,1]}[e.key];
- if(m&&!e.repeat){e.preventDefault();swing(...m)}
+ if(m){e.preventDefault();if(!e.repeat){swing(...m);holdStart();HOLD.key=1}}
 });
 $('#tool').addEventListener('click',e=>{if(!e.target.closest('#toolBtn'))return;const c=toolCost();if(S.tool+1>=TOOLS.length||S.money<c)return;S.money-=c;S.tool++;buildLists();ui()});
 $('#helps').addEventListener('click',e=>{
@@ -1069,7 +1088,7 @@ function loop(t){
  const dt=Math.min(.5,(t-prev)/1000);prev=t;
  if(mode==='main'){const g0=gainBuf;act(0,1,idleDmg()*dt,false);idleAcc+=Math.max(0,gainBuf-g0);gainBuf=g0;walkTick(dt);
   if(FORK&&Date.now()>FORK.t&&!document.hidden)pickFork(true);
-  eventTick(dt);
+  eventTick(dt);holdTick();
   idleFT+=dt;if(idleFT>1.6){idleFT=0;if(idleAcc>0&&Date.now()-lastSwingAt>1500&&!B)floatText(`+${fmt(idleAcc)}원`);idleAcc=0}}
  fever=Math.max(0,fever-12*dt);strikeT-=dt;shakeT-=dt;hitFlash-=dt;
  if(B&&Date.now()>B.end){toast(`<b>${jo(BOSS_DEF[B.i],'</b>이','</b>가')} 버텼어요!<br>곡괭이를 강화하거나 불꽃 연타로 다시 도전해요`);SFX.fail();lastBoss={i:B.i,hp:B.hp,max:B.max,until:Date.now()+9000};B=null;bossCd=Date.now()+3000}
