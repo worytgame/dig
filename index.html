@@ -57,12 +57,12 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
  <header class="top"><h1>끝까지 판다</h1><p>서울 한복판에서 지구 반대편까지! 혼자서도 천천히 파지만, 직접 누르면 훨씬 빨리 파요.</p></header>
  <div class="mhud px"><div class="mm"><b id="mMoney">0</b> 원</div><div class="md"><b id="mDepth">0m</b><small id="mLayer">서울의 흙</small></div></div>
  <div class="goal px" id="goal">
-  <div class="gTop"><span id="gFrom">종로</span><div class="gTrack"><i id="gFill"></i><img id="gMe" alt=""></div><span>지구 반대편</span></div>
+  <img id="gMe" alt="" hidden><i id="gFill" hidden></i><span id="gFrom" hidden></span>
   <div class="gNext"><span id="gTxt"></span><img id="gRw" alt="보상 있음"><em id="gLeft"></em></div>
   <div class="gBar"><i id="gBarI"></i></div>
  </div>
  <div class="stage px" id="stage" role="button" aria-label="곡괭이질 하기">
-  <canvas id="cv"></canvas><div id="ov"></div><div class="bossretry" id="bossRetry" hidden><button class="px" id="brBtn"></button></div><div class="toast" id="toast"></div><div class="fork px" id="fork" hidden><p id="forkTxt"></p><div class="fbtns"><button class="px" id="forkRoom">보물 방 탐험</button><button class="px ghost" id="forkDown">▼ 지름길<small>20초 속도 2배</small></button></div><small id="forkT"></small></div>
+  <canvas id="cv"></canvas><div id="ov"></div><div class="bossretry" id="bossRetry" hidden><button class="px" id="brBtn"></button></div><div class="toast" id="toast"></div><div class="mini" id="mini" role="button" aria-label="땅속 지도"><canvas id="miniC"></canvas></div><button class="sidebtn px" id="sideL" hidden></button><button class="sidebtn px" id="sideR" hidden></button><div class="fork px" id="fork" hidden><p id="forkTxt"></p><div class="fbtns"><button class="px" id="forkRoom">보물 방 탐험</button><button class="px ghost" id="forkDown">▼ 지름길<small>20초 속도 2배</small></button></div><small id="forkT"></small></div>
  </div>
  <div class="pad"><button id="dDown" class="px">▼ 파기<small id="digV">+1칸</small></button></div>
  <div class="offbar px" id="offbar" hidden><span id="offTxt"></span><div class="offbtns"><button class="px" id="offX2">2배 받기</button><button class="px ghost" id="offClose">닫기</button></div></div>
@@ -177,6 +177,18 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webki
 #forkT{display:block;margin-top:7px;color:var(--soft);font-size:11px}
 .fork.nudge{animation:nudge .3s}
 @keyframes nudge{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.mini{position:absolute;top:6px;bottom:6px;right:4px;width:16px;z-index:4;border:2px solid #0d0912;background:#1c1428;cursor:pointer;touch-action:manipulation}
+.mini canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.stage .tag.dep{right:26px}
+.sidebtn{position:absolute;z-index:5;transform:translateY(-50%);min-height:34px;padding:3px 8px;font:12px Galmuri14,sans-serif;background:#ffd54a;color:#2a1c00;border:2px solid #0d0912;box-shadow:2px 2px 0 #0d0912;cursor:pointer;animation:sidepop .9s steps(2) infinite;touch-action:manipulation}
+#sideL{left:6px}#sideR{right:26px}
+@keyframes sidepop{50%{filter:brightness(1.15)}}
+button.hood{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.mhud #mLayer{cursor:pointer;text-decoration:underline dotted}
+.zlist{max-height:55vh;overflow:auto;text-align:left;margin:8px 0}
+.zrow{display:grid;grid-template-columns:12px auto 1fr;gap:8px;align-items:center;padding:5px 4px;font-size:13px}
+.zrow i{width:12px;height:12px}.zrow span{color:var(--soft);font-size:11px;text-align:right}
+.zrow.past{opacity:.55}.zrow.here{background:#3a2d4a;outline:2px solid var(--gem)}
 #mBoost{display:none}
 @media(min-width:761px){#mainPanel{display:flex;flex-direction:column}#mainPanel>.dash{order:-1;margin-bottom:18px}}
 @media(hover:none){.hintk{display:none}.bar{grid-template-columns:1fr}}
@@ -285,10 +297,11 @@ function fm(m){return m<1000?Math.floor(m).toLocaleString('ko-KR')+'m':(m/1000).
 const fc=n=>n<1?n.toFixed(2):n<10?n.toFixed(1):fmt(n);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const fresh=()=>({goalDone:[],forkSkip:[],hood:'jongno',hoodBest:{},tut:1,tips:{},sideN:0,freeFixCd:0,money:0,mx:MID,my:-1,face:1,dug:[],seen:[],tool:0,g:{},recs:0,best:0,total:0,finds:0,ores:0,swings:0,thru:0,runThru:false,col:{},miles:[],rooms:[],bosses:[],mis:null,dura:{},warn:{},boostEnd:0,boostCd:0,last:Date.now()});
+const fresh=()=>({mines:{},picked:false,goalDone:[],forkSkip:[],hood:'jongno',hoodBest:{},tut:1,tips:{},sideN:0,freeFixCd:0,money:0,mx:MID,my:-1,face:1,dug:[],seen:[],tool:0,g:{},recs:0,best:0,total:0,finds:0,ores:0,swings:0,thru:0,runThru:false,col:{},miles:[],rooms:[],bosses:[],mis:null,dura:{},warn:{},boostEnd:0,boostCd:0,last:Date.now()});
 const SAVED=store.get(KEY);
 let S=Object.assign(fresh(),SAVED||{});
 const NEED_GOAL_INIT=!!SAVED&&!SAVED.goalDone;
+if(SAVED&&SAVED.picked===undefined)S.picked=true;
 if(SAVED&&SAVED.tut===undefined)S.tut=99;
 const LOAD_AWAY=Math.min(8*3600,(Date.now()-(S.last||Date.now()))/1000);
 function hash(x,y){let n=(x*374761393+y*668265263)|0;n=Math.imul(n^(n>>>13),1274126177);return(n^(n>>>16))>>>0}
@@ -362,7 +375,7 @@ function kind(x,y){if(y<1||isTunnel(y))return 0;if(bossRow(y)>=0)return 5;if(isW
  return h%13===0?1:0}
 const solid=(x,y)=>y>=0&&y<EARTH&&x>=0&&x<WW&&(bossRow(y)>=0||(!isTunnel(y)&&!G.dug.has(key(x,y))&&!caveAt(x,y)&&!inRoom(x,y)));
 const hoodBestOf=id=>S.hoodBest[id]||(id==='jongno'&&S.hoodBest.jongno===undefined?S.best:0);
-const hoodOpen=id=>S.best>=(HOODS.find(h=>h.id===id)||{unlock:0}).unlock;
+const hoodOpen=id=>true;
 const colMul=()=>1+.03*colGot();
 const COL=[...HOODS.map(hd=>{const it=[],src={};[0,1,2,3].map(i=>{const n=((hd.L[i]||{}).f||BASE[i].f)[0];it.push(n);src[n]=`${(hd.L[i]||{}).n||BASE[i].n}의 보물 상자`});
   [0,1,2,3].map(i=>{const r=hd.R[i]||ROOM_DEF[i];it.push(r[1]);src[r[1]]=`비밀의 방 '${r[0]}'`});return{hood:hd.id,n:hd.n,items:it,src}}),
@@ -512,8 +525,25 @@ function explode(x,y){
  booming=false;shakeT=.4;SFX.boom();prog('boom',n);toast(`<b>쾅!</b> ${n}칸 폭파${n>12?' · <b>연쇄 폭발!</b>':''}<br>+${fmt(gainBuf-g0)}원`);
 }
 
+
+/* ---------- 동네마다 따로 파는 광산 ---------- */
+const MINE_KEYS=['mx','my','face','dug','rooms','bosses','goalDone','forkSkip','seen','runThru'];
+function freshMine(){return({mx:MID,my:-1,face:1,dug:[],rooms:[],bosses:[],goalDone:[],forkSkip:[],seen:[],runThru:false})}
+function mineDepth(id){return id===HOOD.id?Math.max(0,MW.my+1):S.mines[id]?Math.max(0,S.mines[id].my+1):0}
+function switchHood(id,quiet){if(id===HOOD.id||mode!=='main')return;
+ if(FORK){FORK=null;forkUi()}W=null;B=null;lastBoss=null;save();
+ const cur={};MINE_KEYS.forEach(k=>cur[k]=S[k]);S.mines[HOOD.id]=JSON.parse(JSON.stringify(cur));
+ const m=S.mines[id]||freshMine();Object.assign(S,JSON.parse(JSON.stringify(m)));
+ MW.dug=new Set(S.dug);MW.hp=new Map();MW.mx=S.mx;MW.my=S.my;MW.face=S.face;
+ applyHoodData(id);rebuildSprites();GL=null;lastZone=null;seenCaves.clear();mvx=MW.mx;mvy=MW.my;S.hood=id;
+ save();sigLast='';uiDirty=true;buildLists();ui();SFX.layer();
+ if(!quiet)toast(`<b>${HOOD.n}</b>${MW.my>0?`에서 이어서 파요 · ${fm(MW.my+1)}`:'에서 새로 파기 시작!'}`)}
+function hoodPicker(first){show(`<h2>${first?'어디부터 파 볼까요?':'어느 동네를 팔까요?'}</h2><p>${first?'동네마다 땅속 풍경과 보물이 달라요. 나중에 언제든 바꿀 수 있어요.':'동네마다 광산이 따로 있어서, 돌아오면 파던 곳에서 이어서 파요. 돈과 장비는 같이 써요.'}</p><div class="hoodpick">${HOODS.map(x=>{const d=mineDepth(x.id),cur=!first&&x.id===HOOD.id;return`<button class="btn px${cur?' ghost':''}" data-hood="${x.id}">${x.n}${cur?' · 지금 파는 중':d?` · ${fm(d)}까지 팜`:''}<small>${x.d}</small><small>${x.perk}</small></button>`}).join('')}</div>${first?'':'<button class="btn ghost px" data-close>닫기</button>'}`)}
+$('#mLayer').addEventListener('click',()=>{if(mode==='main')hoodPicker(false)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hood]');if(!b)return;const id=b.dataset.hood;$('#dlg').classList.remove('show');const first=!S.picked;S.picked=true;if(id!==HOOD.id)switchHood(id,first);else save();if(first)toast(`<b>${HOOD.n}</b>에서 파기 시작!`)});
+
 /* ---------- 갈림길과 비밀의 방 ---------- */
-let FORK=null,W=null,OFFLINE=false,offRooms=0;
+let FORK=null,W=null,OFFLINE=false,offRooms=0,MINER_Y=.5;
 const forkOk=r=>!S.rooms.includes(r.i)&&!S.forkSkip.includes(r.i)&&(G.mx<r.x-1||G.mx>r.x+5);
 const forkAt=y=>mode==='main'&&G===MW&&!W?ROOMS.find(r=>r.y+2===y&&forkOk(r))||null:null;
 const nextForkRow=y=>{if(mode!=='main'||G!==MW)return Infinity;let b=Infinity;for(const r of ROOMS){const fy=r.y+2;if(fy>=y&&fy<b&&forkOk(r))b=fy}return b};
@@ -526,12 +556,12 @@ function forkUi(){const f=$('#fork');if(!FORK){f.hidden=true;return}const r=FORK
  $('#forkRoom').innerHTML=`${left?'◀':'▶'} 보물 방 탐험<small>보물과 큰돈</small>`;
  $('#forkT').textContent=`${Math.max(0,Math.ceil((FORK.t-Date.now())/1000))}초 뒤 자동으로 보물 방으로 가요`}
 function pickFork(room){if(!FORK)return;const r=FORK.r;FORK=null;$('#fork').hidden=true;
- if(room){W={r,col:G.mx,dir:r.x+2<G.mx?-1:1,ph:'go',t:.15};G.face=W.dir;SFX.ore()}
+ if(room){W={r,tgt:r.x+2,col:G.mx,dir:r.x+2<G.mx?-1:1,ph:'go',t:.15};G.face=W.dir;SFX.ore()}
  else{S.forkSkip.push(r.i);S.boostEnd=Math.max(S.boostEnd,Date.now())+20000;SFX.fever();toast('<b>지름길!</b> 20초 동안 파는 속도 2배');save()}
  uiDirty=true;ui()}
 function walkStep(){if(!W)return;const y=G.my;
- if(W.ph==='go'){const tx=G.mx+W.dir;if(solid(tx,y)){const g0=gainBuf;mine(tx,y,false);for(let j=0;j<5;j++)parts.push({x:tx*TS+8,y:y*TS+8,vx:(Math.random()-.5)*2.4,vy:-1-Math.random()*1.4,c:LAYERS[zoneAt(y).i].p[j%3],s:2,life:.6});SFX.dig();if(gainBuf>g0){floatText(`+${fmt(gainBuf-g0)}원`)}gainBuf=g0}
-  G.mx=tx;G.face=W.dir;if(G.mx===W.r.x+2){checkSpots();W.ph='stay';W.t=1.1;return}}
+ if(W.ph==='go'){const tx=G.mx+W.dir;if(solid(tx,y)){const g0=gainBuf;mine(tx,y,true);for(let j=0;j<5;j++)parts.push({x:tx*TS+8,y:y*TS+8,vx:(Math.random()-.5)*2.4,vy:-1-Math.random()*1.4,c:LAYERS[zoneAt(y).i].p[j%3],s:2,life:.6});SFX.dig();if(gainBuf>g0){floatText(`+${fmt(gainBuf-g0)}원`)}gainBuf=g0}
+  G.mx=tx;G.face=W.dir;if(G.mx===W.tgt){if(W.r)checkSpots();W.ph='stay';W.t=W.r?1.1:.3;return}}
  else if(W.ph==='stay'){W.ph='back';W.dir=-W.dir;G.face=W.dir}
  else{G.mx+=W.dir;if(G.mx===W.col){W=null;fall();uiDirty=true;return}}
  W.t=.11}
@@ -555,7 +585,7 @@ function checkGoals(silent){if(mode!=='main')return;let got=null,sum=0;
  for(const g of goalList()){if(S.goalDone.includes(g.id))continue;if(!goalOk(g))break;S.goalDone.push(g.id);const v=goalReward(g);if(v)sum+=credit(v);got=g}
  if(got){uiDirty=true;if(!silent){SFX.mission();const n=nextGoal();setTimeout(()=>toast(`<b>목표 달성!</b> ${got.t}${sum?` <b>+${fmt(sum)}원</b>`:''}${n?`<br><small>다음 목표: ${n.t}</small>`:''}`),120)}}
  return sum}
-function goalUi(){const d=Math.min(depth(),EARTH),zs=ZONES.filter(z=>!z.sky&&z.s<EARTH);let zi=0;for(let i=0;i<zs.length;i++)if(zs[i].s<=d)zi=i;
+function goalUi(){drawMini(performance.now());const d=Math.min(depth(),EARTH),zs=ZONES.filter(z=>!z.sky&&z.s<EARTH);let zi=0;for(let i=0;i<zs.length;i++)if(zs[i].s<=d)zi=i;
  const z1=zi+1<zs.length?zs[zi+1].s:EARTH,f=mode==='main'?Math.min(1,(zi+(d-zs[zi].s)/Math.max(1,z1-zs[zi].s))/zs.length):0;
  $('#gFill').style.width=(f*100).toFixed(2)+'%';$('#gMe').style.left=(f*100).toFixed(2)+'%';$('#gFrom').textContent=HOOD.n;
  const g=nextGoal();if(!g){$('#gTxt').innerHTML='<b>모든 목표 달성!</b> 새 광산을 개척해 보세요';$('#gLeft').textContent='';$('#gBarI').style.width='100%';$('#gRw').hidden=true;return}
@@ -644,7 +674,7 @@ function buildLists(){
 }
 function ui(){
  const d=depth(),z=zoneAt(d),nz=nextZone(d),n=Date.now();
- goalUi();forkUi();
+ goalUi();forkUi();sideUi();
  $('#fever').classList.toggle('on',n<feverEnd);
  $('#fevT').textContent=n<feverEnd?`불꽃 연타! ×3 · ${Math.ceil((feverEnd-n)/1000)}초`:'연타';
  $('#fevBar').style.width=(n<feverEnd?(feverEnd-n)/6000*100:fever)+'%';
@@ -669,7 +699,7 @@ function ui(){
  else if(n<S.boostCd){bt.disabled=true;bt.innerHTML=`다음 2배까지<br>${Math.ceil((S.boostCd-n)/1000)}초`}
  else{bt.disabled=false;bt.innerHTML=AD.label('부스트')+'<br>2배 · 30초'}
  tutTick();
- HOODS.forEach(h=>{if(h.unlock>0&&hoodOpen(h.id)&&!S.tips['hood_'+h.id]){S.tips['hood_'+h.id]=1;uiDirty=true;SFX.layer();toast(`서울 지도에 <b>${h.n}</b>이 열렸어요!<br>새 광산을 개척할 때 고를 수 있어요`)}});
+
  if(pending()>=1&&!S.tips.pres){S.tips.pres=1;toast('<b>새 광산 개척</b>이 열렸어요!<br>광산 탭에서 영구 보너스를 받을 수 있어요')}
  $('#recs').textContent=S.recs;
  const p=pending();$('#presBtn').disabled=p<1;
@@ -680,11 +710,11 @@ renderExtras();
 
 function renderExtras(){
  if(!uiDirty)return;uiDirty=false;
- $('#hoods').innerHTML=HOODS.map(h=>{const open=hoodOpen(h.id),cur=h.id===HOOD.id,hb=cur?Math.max(hoodBestOf(h.id),MW.my+1):hoodBestOf(h.id);return`<div class="hood px${cur?' on':''}${open?'':' lock'}"><div class="row"><b>${h.n}</b><span>${cur?'지금 파는 중':open?(hb?`최고 ${fm(hb)}`:'아직 안 파 봤어요'):`최고 ${fm(h.unlock)} 달성 시 열려요`}</span></div><small>${h.d}</small><small class="perk">${h.perk}</small></div>`}).join('');
+ $('#hoods').innerHTML=HOODS.map(h=>{const cur=h.id===HOOD.id,hb=mineDepth(h.id);return`<button class="hood px${cur?' on':''}" data-hood="${h.id}"><div class="row"><b>${h.n}</b><span>${cur?'지금 파는 중':hb?`${fm(hb)}까지 팜 · 이어서 파기`:'여기서 파기'}</span></div><small>${h.d}</small><small class="perk">${h.perk}</small></button>`}).join('');
  if(S.mis){const rw=fmt(misReward());$('#misNote').textContent=S.mis.all?'오늘 미션 올클리어!':'3개 모두 완료하면 탐사 기록 +1권';
   $('#mis').innerHTML=S.mis.list.map((m,i)=>`<div class="mis${m.c?' done':''}"><div><b>${misTitle(m)}</b><div class="mbar"><i style="width:${m.p/m.n*100}%"></i></div><small>${m.p.toLocaleString('ko-KR')} / ${m.n.toLocaleString('ko-KR')}</small></div>${m.c?'<span class="rw">완료</span>':m.p>=m.n?`<button class="px" data-claim="${i}">보상 받기<br>${rw}원</button>`:`<span class="rw">보상 ${rw}원${(S.mis.rr||0)<3?`<br><button class="px reroll" data-rr="${i}">${AD.label('바꾸기')}</button>`:''}</span>`}</div>`).join('')}
  const got=colGot();$('#colCnt').textContent=`${got}/${COL_TOTAL} · 수입 +${got*3}%`;
- $('#col').innerHTML=COL.map(c=>{const n=c.items.filter(x=>S.col[x]).length,lock=c.hood&&!hoodOpen(c.hood)&&c.hood!==HOOD.id;
+ $('#col').innerHTML=COL.map(c=>{const n=c.items.filter(x=>S.col[x]).length,lock=false;
   return`<div class="colrow"><div class="row"><b>${c.n}</b><span>${lock?`최고 ${fm(HOODS.find(h=>h.id===c.hood).unlock)}에서 열려요`:`${n}/${c.items.length}`}</span></div>${lock?'':`<div class="chips">${c.items.map(x=>S.col[x]?`<button class="on" data-item="${esc(x)}"><img src="${iconSm(x)}" alt="">${esc(x)}</button>`:`<span>???</span>`).join('')}</div>`}</div>`}).join('');
  const done=MILES.map((m,i)=>[m,i]).filter(([m])=>S.miles.includes(m[0])).reverse(),nx=MILES.find(m=>!S.miles.includes(m[0]));
  $('#miles').innerHTML=(nx?`<div class="mile" style="opacity:.55"><span>다음 목표: ${nx[1]} (${nx[2]})</span></div>`:'')+done.map(([m,i])=>`<div class="mile"><span>${m[1]}만큼 팠다! (${m[2]})</span><button class="px" data-mile="${i}">자랑하기</button></div>`).join('');
@@ -698,7 +728,7 @@ if(S.tut>=TUT.length&&S.tut<99)S.tut=99;
 let tutEl=null,tutStep=-1;
 function tutTick(){
  const c=$('#coach'),hide=()=>{c.hidden=true;if(tutEl)tutEl.classList.remove('coach-on');tutEl=null;tutStep=-1};
- if(mode!=='main'||FORK||W||B||!(S.tut>=1&&S.tut<TUT.length)||$('#dlg').classList.contains('show'))return hide();
+ if(mode!=='main'||!S.picked||FORK||W||B||!(S.tut>=1&&S.tut<TUT.length)||$('#dlg').classList.contains('show'))return hide();
  const st=TUT[S.tut];
  if(st.done()){S.tut++;SFX.mission();save();tutStep=-1;return tutTick()}
  if(st.show&&!st.show())return hide();
@@ -723,7 +753,7 @@ $('#mBoost').addEventListener('click',()=>$('#boost').click());
 const leftEl=$('.left'),lro=new ResizeObserver(()=>document.documentElement.style.setProperty('--lh',leftEl.offsetHeight+'px'));lro.observe(leftEl);
 function mobileUi(fixSum){
  const d=depth(),n=Date.now(),z=zoneAt(d),mb=$('#mBoost');
- $('#mMoney').textContent=fmt(S.money);$('#mDepth').textContent=fm(Math.min(d,EARTH));$('#mLayer').textContent=`${HOOD.n} · ${z.n}`;
+ $('#mMoney').textContent=fmt(S.money);$('#mDepth').textContent=fm(Math.min(d,EARTH));$('#mLayer').textContent=`${HOOD.n} ▾ · ${z.n}`;
  if(n<S.boostEnd){mb.disabled=true;mb.textContent=`2배 ${Math.ceil((S.boostEnd-n)/1000)}초`}else if(n<S.boostCd){mb.disabled=true;mb.textContent=`대기 ${Math.ceil((S.boostCd-n)/1000)}초`}else{mb.disabled=false;mb.textContent=AD.label('부스트 2배')}
  const dot=(t,on)=>{const i=document.querySelector(`#mtabs [data-t="${t}"] i`);if(i)i.classList.toggle('on',!!on&&document.body.dataset.tab!==t)};
  const afford=(S.tool+1<TOOLS.length&&S.money>=toolCost())||visible().some(h=>S.money>=cost(h))||HELPS.some(h=>own(h.id)&&dura(h.id)<=20);
@@ -826,6 +856,7 @@ function draw(t){
  if(oy+vy>19&&oy<22){const cyc=(WW+30)/6,ph=(t/1000)%(cyc*2);if(ph<cyc){const tx0=ph*6-24,py=Math.round((20-oy)*TS)+5;for(let c=0;c<3;c++){const px=Math.round((tx0+c*6.2-ox)*TS);cx.fillStyle='#d8dde2';cx.fillRect(px,py,94,24);cx.fillStyle='#3aa65b';cx.fillRect(px,py+15,94,3);cx.fillStyle='#2b3a55';for(let w=6;w<88;w+=12)cx.fillRect(px+w,py+4,8,7);cx.fillStyle='#333';cx.fillRect(px+8,py+24,6,3);cx.fillRect(px+78,py+24,6,3)}}}
  const mx=Math.round((mvx-ox)*TS),my=Math.round((mvy-oy)*TS),upside=G.my>=EARTH;
  if(mode==='main'&&own('lamp')&&!upside){cx.fillStyle='rgba(255,240,150,.16)';for(let i=0;i<18;i++){const x=G.face>0?mx+12+i:mx+3-i;cx.fillRect(x,my+3-Math.floor(i/3),1,4+Math.floor(i/1.5))}}
+ MINER_Y=(my+8)/CH;
  if(mode==='main'&&!upside)drawHelpers(mx,my,t);
  const suit=mode==='main'&&own('suit'),pb=PAL.B,pbb=PAL.b;if(suit){PAL.B='#ff8a2a';PAL.b='#c86010'}
  sprite(strikeT>0||(W?Math.floor(t/110)%2:Math.floor(t/(Date.now()-lastSwingAt<600?800:420))%2)?DOWN:UP,mx,my,G.face<0,upside);PAL.B=pb;PAL.b=pbb;
@@ -882,11 +913,44 @@ function drawEvent(t,ox,oy){if(!EV)return;const e=performance.now()-EV.t0;if(e>E
  else if(EV.k==='water'){const wx=Math.round((G.mx+(EV.side>0?1:0)-ox)*TS),wy=Math.round((G.my-oy)*TS)+2;for(let i=0;i<6;i++){if(parts.length<200)parts.push({x:(G.mx+(EV.side>0?1:0))*TS,y:G.my*TS+4+Math.random()*8,vx:-EV.side*(1+Math.random()*2),vy:-1.5-Math.random()*1.5,c:i%2?'#6fc8ff':'#c8ecff',s:2,life:.7})}f.fillStyle='rgba(111,200,255,.5)';f.fillRect(wx-1,wy,2,12)}
 }
 
+
+/* ---------- 오른쪽 깊이 미니맵 ---------- */
+function miniZones(){return ZONES.filter(z=>!z.sky&&z.s<EARTH)}
+function miniPos(d){const zs=miniZones();let zi=0;for(let i=0;i<zs.length;i++)if(zs[i].s<=d)zi=i;const z1=zi+1<zs.length?zs[zi+1].s:EARTH;return Math.min(1,(zi+(d-zs[zi].s)/Math.max(1,z1-zs[zi].s))/zs.length)}
+function drawMini(t){const miniC=document.getElementById('miniC'),mg=miniC.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1),W0=miniC.clientWidth,H0=miniC.clientHeight;if(!W0||!H0)return;
+ if(miniC.width!==Math.round(W0*dpr)||miniC.height!==Math.round(H0*dpr)){miniC.width=Math.round(W0*dpr);miniC.height=Math.round(H0*dpr)}
+ const g=mg,w=miniC.width,hh=miniC.height,zs=miniZones(),sh=hh/zs.length;g.clearRect(0,0,w,hh);
+ zs.forEach((z,i)=>{g.fillStyle=LAYERS[z.i].p[0];g.fillRect(0,Math.floor(i*sh),w,Math.ceil(sh));g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,Math.floor((i+1)*sh)-1,w,1)});
+ g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,w,hh*miniPos(Math.max(0,MW.my+1)));
+ if(mode!=='main')return;
+ for(const r of ROOMS){const y=miniPos(r.y+2)*hh,done=S.rooms.includes(r.i)||S.forkSkip.includes(r.i);g.fillStyle=done?'rgba(255,255,255,.35)':'#ffd54a';g.fillRect(Math.round(w*.55),Math.round(y)-2*dpr,3*dpr,3*dpr)}
+ BOSS_YS.forEach(y=>{const i=BOSS_ROW[y],yy=Math.round(miniPos(y)*hh);g.fillStyle=S.bosses.includes(i)?'rgba(255,106,90,.4)':'#ff6a5a';g.fillRect(0,yy-dpr,w,2*dpr)});
+ const ng=nextGoal();if(ng){const yy=Math.round(miniPos(ng.d)*hh);g.fillStyle='#ffd54a';g.fillRect(0,yy-dpr,Math.round(w*.4),2*dpr)}
+ const my=Math.round(miniPos(Math.max(0,MW.my+1))*hh),b=Math.floor(t/400)%2;g.fillStyle='#000';g.fillRect(0,my-3*dpr,w,6*dpr);g.fillStyle=b?'#6fe0ff':'#ffffff';g.fillRect(dpr,my-2*dpr,w-2*dpr,4*dpr)}
+$('#mini').addEventListener('pointerdown',e=>e.stopPropagation());
+$('#mini').addEventListener('click',e=>{e.stopPropagation();if(mode!=='main')return;const d=Math.max(0,MW.my+1),zs=miniZones();
+ show(`<h2>${HOOD.n} 땅속 지도</h2><div class="zlist">${zs.map((z,i)=>{const nx=i+1<zs.length?zs[i+1].s:EARTH,here=d>=z.s&&d<nx,past=d>=nx,bi=BOSS_ROW[z.s-1],rm=ROOMS.find(r=>r.y+2>=z.s&&r.y+2<nx);
+  return`<div class="zrow${here?' here':''}${past?' past':''}"><i style="background:${LAYERS[z.i].p[0]}"></i><b>${z.n}</b><span>${fm(z.s)}${bi!==undefined?` · ${S.bosses.includes(bi)?'격파':'보스'}`:''}${rm?` · ${S.rooms.includes(rm.i)?'방 탐험함':S.forkSkip.includes(rm.i)?'방 지나침':'비밀의 방'}`:''}${here?' · 지금 여기':''}</span></div>`}).join('')}</div><button class="btn px" data-close>닫기</button>`)});
+
+
+/* ---------- 옆에 보물이 보이면 ---------- */
+var SIDE={'-1':null,'1':null},rowAt=-9,rowSince=0;
+function scanSide(){const res={'-1':null,'1':null};if(mode!=='main'||G!==MW||FORK||W||B||G.my<1||G.my>=EARTH)return res;
+ for(const d of[-1,1]){for(let k=1;k<=4;k++){const x=G.mx+d*k,y=G.my;if(x<0||x>=WW)break;if(!solid(x,y))continue;const kd=kind(x,y);if(kd===4||kd===5||kd===3)break;if(kd===1||kd===2){res[d]={x,k:kd};break}}}
+ return res}
+function sideUi(){if(G.my!==rowAt){rowAt=G.my;rowSince=Date.now()}
+ const ok=Date.now()-rowSince>350&&!$('#dlg').classList.contains('show');SIDE=ok?scanSide():{'-1':null,'1':null};
+ for(const d of['-1','1']){const b=$(d==='-1'?'#sideL':'#sideR'),v=SIDE[d];if(!v){b.hidden=true;continue}b.hidden=false;
+  const lbl=v.k===2?'보물 상자':'광석';b.textContent=d==='-1'?`◀ ${lbl}`:`${lbl} ▶`;b.style.top=(MINER_Y*100).toFixed(1)+'%'}}
+function goSide(d){const v=SIDE[d];if(!v||W||FORK)return;W={tgt:v.x,col:G.mx,dir:+d,ph:'go',t:.05,side:true};G.face=+d;$('#sideL').hidden=$('#sideR').hidden=true}
+$('#sideL').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();ac();goSide('-1')});
+$('#sideR').addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();ac();goSide('1')});
+
 /* ---------- 조작 ---------- */
 function floatText(tx){const f=document.createElement('div');f.className='float';f.textContent=tx;const{ox,oy}=view();
  f.style.left=Math.min(stage.clientWidth-110,((G.mx-ox)*TS+18)*sx)+'px';f.style.top=((G.my-oy)*TS-6)*sy+'px';stage.appendChild(f);setTimeout(()=>f.remove(),800)}
 stage.addEventListener('pointerdown',e=>{
- if(e.target.closest('#fork,#bossRetry'))return;
+ if(e.target.closest('#fork,#bossRetry,#mini,.sidebtn'))return;
  e.preventDefault();const r=stage.getBoundingClientRect(),{ox,oy}=view();
  const dx=(e.clientX-r.left)/sx-((G.mx-ox)*TS+8),dy=(e.clientY-r.top)/sy-((G.my-oy)*TS+8);
  swing(0,1);
@@ -909,7 +973,7 @@ async function copyText(t,btn){const o=btn.textContent;try{await navigator.clipb
 document.addEventListener('click',e=>{const q=e.target.closest('[data-info]');if(q){show(`<h2>${esc(q.dataset.t||'안내')}</h2><p style="text-align:left">${esc(q.dataset.info)}</p><button class="btn px" data-close>알겠어요</button>`);return}});
 $('#gMe').src=iconURL('miner',2);$('#gRw').src=coinImg();
 (()=>{const t=$('#title');if(!t)return;$('#tMiner').src=iconURL('miner',12);document.body.classList.add('titling');
- const go=()=>{if(t.hidden)return;t.classList.add('out');document.body.classList.remove('titling');try{SFX.layer()}catch(e){}setTimeout(()=>t.hidden=true,350)};
+ const go=()=>{if(t.hidden)return;t.classList.add('out');document.body.classList.remove('titling');if(!S.picked)setTimeout(()=>hoodPicker(true),250);try{SFX.layer()}catch(e){}setTimeout(()=>t.hidden=true,350)};
  t.addEventListener('click',go);addEventListener('keydown',e=>{if(!t.hidden&&e.key!=='Escape')go()})})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(b){SFX.coin&&SFX.coin();itemModal(b.dataset.item)}});
 function show(h){$('#dlgIn').innerHTML=h;$('#dlg').classList.add('show')}
@@ -924,7 +988,7 @@ function backPressed(){if(exiting)return;const d=$('#dlg');if(d.classList.contai
 try{history.pushState({dig:1},'')}catch(e){}
 addEventListener('popstate',()=>{if(exiting)return;try{history.pushState({dig:1},'')}catch(e){}backPressed()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();backPressed()}});
-window.digGame={ev:startEvent,requestExit,backPressed,st:()=>({my:MW.my,mx:MW.mx,fork:!!FORK,w:!!W,rooms:S.rooms.slice(),goals:S.goalDone.slice(),money:Math.floor(S.money),tut:S.tut,room0:ROOMS[0],next:(nextGoal()||{}).t}),save:()=>{if(mode==='main')save()},peek:()=>({money:S.money,depth:depth(),layer:zoneAt(depth()).n,tool:S.tool,g:Object.assign({},S.g),boss:B?B.i:-1,bosses:S.bosses.slice(),recs:S.recs,pending:pending(),idle:idleDmg()/tileHp(depth()),click:clickDmg()/tileHp(depth()),dura:Object.assign({},S.dura),total:S.total})};
+window.digGame={hood:switchHood,side:()=>SIDE,requestExit,backPressed,st:()=>({my:MW.my,mx:MW.mx,fork:!!FORK,w:!!W,rooms:S.rooms.slice(),goals:S.goalDone.slice(),money:Math.floor(S.money),tut:S.tut,room0:ROOMS[0],next:(nextGoal()||{}).t}),save:()=>{if(mode==='main')save()},peek:()=>({money:S.money,depth:depth(),layer:zoneAt(depth()).n,tool:S.tool,g:Object.assign({},S.g),boss:B?B.i:-1,bosses:S.bosses.slice(),recs:S.recs,pending:pending(),idle:idleDmg()/tileHp(depth()),click:clickDmg()/tileHp(depth()),dura:Object.assign({},S.dura),total:S.total})};
 const thruText=()=>`끝까지 판다\n서울에서 지구를 뚫고 반대편 남미까지 12,742km 관통!\n곡괭이질 ${S.swings.toLocaleString('ko-KR')}번 · 광석 ${S.ores.toLocaleString('ko-KR')}개 · 보물 ${S.finds}개 · 보물 도감 ${colGot()}/${COL_TOTAL}`;
 function throughModal(){show(`<h2>지구를 뚫었다!</h2><p>서울 한복판에서 파기 시작해 지구 중심을 지나, 반대편 남미 하늘로 거꾸로 튀어나왔어요.</p><div class="d">12,742km</div><div class="share">${esc(thruText())}</div><button class="btn px" data-copy="thru">기록 복사하기</button> <button class="btn ghost px" data-close>계속 구경하기</button><p style="margin-top:10px">새 광산을 개척하면 탐사 기록 ${pending()}권을 받아 다음 도전이 훨씬 빨라져요.</p>`)}
 function resetMain(keep){S=Object.assign(fresh(),keep);MW.dug=new Set();MW.hp=new Map();MW.mx=S.mx;MW.my=S.my;MW.face=1;lastZone=null;if(mode==='main'){mvx=MW.mx;mvy=MW.my}}
@@ -933,10 +997,10 @@ $('#dlg').addEventListener('click',e=>{
  const cp=e.target.closest('[data-copy]');if(cp){copyText(thruText(),cp);return}
  if(e.target.closest('[data-exit]')){doExit();return}
  if(e.target.closest('[data-close]')||e.target.id==='dlg')$('#dlg').classList.remove('show');
- if(e.target.closest('[data-pres]')){const p=pending(),hid=e.target.closest('[data-pres]').dataset.pres||HOOD.id;resetMain({hood:hid,hoodBest:S.hoodBest,tut:99,tips:S.tips,recs:S.recs+p,best:S.best,total:S.total,finds:S.finds,ores:S.ores,swings:S.swings,thru:S.thru,col:S.col,miles:S.miles,mis:S.mis});applyHoodData(hid);rebuildSprites();lastZone=null;seenCaves.clear();B=null;lastBoss=null;save();sigLast='';uiDirty=true;buildLists();ui();show(`<h2>${HOOD.n}에서 새 광산 개척!</h2><p>${HOOD.d}. ${HOOD.perk}.</p><p>탐사 기록 ${S.recs}권 덕분에 이제 모든 속도가 ${S.recs*25}% 빨라요.</p><button class="btn px" data-close>다시 파기</button>`)}
- if(e.target.closest('[data-wipe]')){store.del(KEY);resetMain({});applyHoodData('jongno');rebuildSprites();uiDirty=true;buildLists();ui();$('#dlg').classList.remove('show')}
+ if(e.target.closest('[data-pres]')){const p=pending(),hid=e.target.closest('[data-pres]').dataset.pres||HOOD.id;resetMain({picked:true,mines:{},hood:hid,hoodBest:S.hoodBest,tut:99,tips:S.tips,recs:S.recs+p,best:S.best,total:S.total,finds:S.finds,ores:S.ores,swings:S.swings,thru:S.thru,col:S.col,miles:S.miles,mis:S.mis});applyHoodData(hid);rebuildSprites();lastZone=null;seenCaves.clear();B=null;lastBoss=null;save();sigLast='';uiDirty=true;buildLists();ui();show(`<h2>${HOOD.n}에서 새 광산 개척!</h2><p>${HOOD.d}. ${HOOD.perk}.</p><p>탐사 기록 ${S.recs}권 덕분에 이제 모든 속도가 ${S.recs*25}% 빨라요.</p><button class="btn px" data-close>다시 파기</button>`)}
+ if(e.target.closest('[data-wipe]')){store.del(KEY);resetMain({picked:true});applyHoodData('jongno');rebuildSprites();uiDirty=true;buildLists();ui();$('#dlg').classList.remove('show')}
 });
-$('#presBtn').addEventListener('click',()=>show(`<h2>새 광산을 개척할까요?</h2><p>깊이, 돈, 지원, 곡괭이, 파 놓은 굴이 처음으로 돌아가요. 대신 탐사 기록 ${pending()}권을 얻어 속도가 영구히 +${pending()*25}% 빨라져요. 어느 동네를 팔까요?</p><div class="hoodpick">${HOODS.map(h=>hoodOpen(h.id)?`<button class="btn px" data-pres="${h.id}">${h.n}${h.id===HOOD.id?' (지금 동네)':''}<small>${h.perk}</small></button>`:`<button class="btn ghost px" disabled>${h.n} · 최고 ${fm(h.unlock)} 달성 시 열려요</button>`).join('')}</div><button class="btn ghost px" data-close>아직이요</button>`));
+$('#presBtn').addEventListener('click',()=>show(`<h2>새 광산을 개척할까요?</h2><p>깊이, 돈, 지원, 곡괭이, 파 놓은 굴이 처음으로 돌아가요. 대신 탐사 기록 ${pending()}권을 얻어 속도가 영구히 +${pending()*25}% 빨라져요. 세 동네 광산 모두 처음부터 다시 파요.</p><button class="btn px" data-pres="${HOOD.id}">새 광산 개척</button> <button class="btn ghost px" data-close>아직이요</button>`));
 $('#wipe').addEventListener('click',()=>show(`<h2>정말 지울까요?</h2><p>탐사 기록까지 모든 기록이 사라져요.</p><button class="btn px" data-wipe>모두 지우기</button> <button class="btn ghost px" data-close>취소</button>`));
 
 /* ---------- 저장과 루프 ---------- */
