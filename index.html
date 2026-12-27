@@ -304,6 +304,17 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const fresh=()=>({mines:{},picked:false,goalDone:[],forkSkip:[],hood:'jongno',hoodBest:{},tut:1,tips:{},sideN:0,freeFixCd:0,money:0,mx:MID,my:-1,face:1,dug:[],seen:[],tool:0,g:{},recs:0,best:0,total:0,finds:0,ores:0,swings:0,thru:0,runThru:false,col:{},miles:[],rooms:[],bosses:[],mis:null,dura:{},warn:{},boostEnd:0,boostCd:0,last:Date.now()});
 const SAVED=store.get(KEY);
+/* 백업 저장: 브라우저가 갑자기 꺼져도 남도록 IndexedDB에 바로 디스크까지 기록 */
+const IDB={db:null,ready:false,hold:false,
+ open(){return new Promise(r=>{try{const q=indexedDB.open('dig-backup',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>r(IDB.db=q.result);q.onerror=()=>r(null)}catch(e){r(null)}})},
+ tx(mode){try{return IDB.db.transaction('s',mode,mode==='readwrite'?{durability:'strict'}:undefined).objectStore('s')}catch(e){return null}},
+ put(v){if(!IDB.db||!IDB.ready)return;const o=IDB.tx('readwrite');try{o&&o.put(JSON.parse(JSON.stringify(v)),KEY)}catch(e){}},
+ del(){if(!IDB.db)return;const o=IDB.tx('readwrite');try{o&&o.delete(KEY)}catch(e){}},
+ get(){return new Promise(r=>{const o=IDB.db&&IDB.tx('readonly');if(!o)return r(null);try{const q=o.get(KEY);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})}};
+IDB.open().then(async()=>{const b=await IDB.get(),ls=store.get(KEY);
+ let once=false;try{once=!!sessionStorage.getItem('digRestored')}catch(e){once=true}
+ if(!once&&b&&b.last&&(!ls||!ls.last||b.last>ls.last+1500)){try{sessionStorage.setItem('digRestored','1')}catch(e){}IDB.hold=true;store.set(KEY,b);location.reload();return}
+ IDB.ready=true;if(ls)IDB.put(ls)});
 let S=Object.assign(fresh(),SAVED||{});
 const NEED_GOAL_INIT=!!SAVED&&!SAVED.goalDone;
 if(SAVED&&SAVED.picked===undefined)S.picked=true;
@@ -1052,7 +1063,7 @@ $('#dlg').addEventListener('click',e=>{
  if(e.target.closest('[data-exit]')){doExit();return}
  if(e.target.closest('[data-close]')||e.target.id==='dlg')$('#dlg').classList.remove('show');
  if(e.target.closest('[data-pres]')){const p=pending(),hid=e.target.closest('[data-pres]').dataset.pres||HOOD.id;resetMain({picked:true,mines:{},hood:hid,hoodBest:S.hoodBest,tut:99,tips:S.tips,recs:S.recs+p,best:S.best,total:S.total,finds:S.finds,ores:S.ores,swings:S.swings,thru:S.thru,col:S.col,miles:S.miles,mis:S.mis});applyHoodData(hid);rebuildSprites();lastZone=null;seenCaves.clear();B=null;lastBoss=null;save();sigLast='';uiDirty=true;buildLists();ui();show(`<h2>${HOOD.n}에서 새 광산 개척!</h2><p>${HOOD.d}. ${HOOD.perk}.</p><p>탐사 기록 ${S.recs}권 덕분에 이제 모든 속도가 ${S.recs*25}% 빨라요.</p><button class="btn px" data-close>다시 파기</button>`)}
- if(e.target.closest('[data-wipe]')){store.del(KEY);resetMain({picked:true});applyHoodData('jongno');rebuildSprites();uiDirty=true;buildLists();ui();$('#dlg').classList.remove('show')}
+ if(e.target.closest('[data-wipe]')){store.del(KEY);IDB.del();resetMain({picked:true});applyHoodData('jongno');rebuildSprites();uiDirty=true;buildLists();ui();$('#dlg').classList.remove('show')}
 });
 $('#presBtn').addEventListener('click',()=>show(`<h2>새 광산을 개척할까요?</h2><p>깊이, 돈, 지원, 곡괭이, 파 놓은 굴이 처음으로 돌아가요. 대신 탐사 기록 ${pending()}권을 얻어 속도가 영구히 +${pending()*25}% 빨라져요. 세 동네 광산 모두 처음부터 다시 파요.</p><button class="btn px" data-pres="${HOOD.id}">새 광산 개척</button> <button class="btn ghost px" data-close>아직이요</button>`));
 $('#wipe').addEventListener('click',()=>show(`<h2>정말 지울까요?</h2><p>탐사 기록까지 모든 기록이 사라져요.</p><button class="btn px" data-wipe>모두 지우기</button> <button class="btn ghost px" data-close>취소</button>`));
@@ -1061,7 +1072,7 @@ $('#wipe').addEventListener('click',()=>show(`<h2>정말 지울까요?</h2><p>�
 function save(){
  if(MW.dug.size>4000)for(const k of MW.dug){if(Math.abs(+k.split(',')[1]-MW.my)>160)MW.dug.delete(k)}
  S.mx=MW.mx;S.my=MW.my;S.face=MW.face;S.dug=[...MW.dug].filter(k=>Math.abs(+k.split(',')[1]-MW.my)<=160);
- S.best=Math.max(S.best,Math.min(EARTH,MW.my+1));S.hood=HOOD.id;S.hoodBest[HOOD.id]=Math.max(hoodBestOf(HOOD.id),Math.min(EARTH,MW.my+1));S.last=Date.now();store.set(KEY,S);
+ S.best=Math.max(S.best,Math.min(EARTH,MW.my+1));S.hood=HOOD.id;S.hoodBest[HOOD.id]=Math.max(hoodBestOf(HOOD.id),Math.min(EARTH,MW.my+1));S.last=Date.now();if(IDB.hold)return;store.set(KEY,S);IDB.put(S);
 }
 function offline(sec,title){
  if(FORK){FORK=null;forkUi()}W=null;OFFLINE=true;offRooms=0;
@@ -1105,7 +1116,7 @@ function loop(t){
  if(lastBoss&&Date.now()>lastBoss.until)lastBoss=null;
  if(!window.__noDraw)draw(t);
  if(mode==='main')wear(dt*100/LIFE_SEC);
- acc+=dt;sv+=dt;if(acc>.1){acc=0;ui()}if(sv>5&&mode==='main'){sv=0;save()}
+ acc+=dt;sv+=dt;if(acc>.1){acc=0;ui()}if(sv>2&&mode==='main'){sv=0;save()}
  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
